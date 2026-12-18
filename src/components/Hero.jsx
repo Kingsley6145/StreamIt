@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { imageFor } from "../data/catalog";
 import BadgeRow, { MetaLine } from "./BadgeRow";
+import { IconChevron } from "./Icons";
 
 export default function Hero({ items }) {
   const [index, setIndex] = useState(0);
@@ -92,6 +93,22 @@ export default function Hero({ items }) {
           View Details
         </Link>
       </div>
+      <button
+        type="button"
+        className="hero-arrow left"
+        onClick={() => goTo(index - 1)}
+        aria-label="Previous featured title"
+      >
+        <IconChevron direction="left" />
+      </button>
+      <button
+        type="button"
+        className="hero-arrow right"
+        onClick={() => goTo(index + 1)}
+        aria-label="Next featured title"
+      >
+        <IconChevron />
+      </button>
       <div className="hero-dots" role="tablist" aria-label="Featured titles">
         {items.map((item, itemIndex) => (
           <button

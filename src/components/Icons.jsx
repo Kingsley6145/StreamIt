@@ -146,6 +146,29 @@ export function IconClose() {
   );
 }
 
+export function IconAddons() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Z"
+      />
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M12 17v-6M16.5 5.5h-9"
+      />
+    </svg>
+  );
+}
+
 export function IconChevron({ direction = "right" }) {
   const rotate = direction === "left" ? 180 : 0;
   return (

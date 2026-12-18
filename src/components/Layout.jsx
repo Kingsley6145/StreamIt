@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import AuthBar from "./AuthBar";
 import { IconExpand } from "./Icons";
 import Sidebar from "./Sidebar";
 
@@ -25,14 +26,17 @@ export default function Layout() {
     <div className="shell">
       <Sidebar />
       <div className="shell-main" key={location.pathname}>
-        <button
-          type="button"
-          className="expand-btn"
-          onClick={toggleFullscreen}
-          aria-label={fullscreen ? "Exit full screen" : "Full screen"}
-        >
-          <IconExpand />
-        </button>
+        <div className="top-actions">
+          <AuthBar />
+          <button
+            type="button"
+            className="expand-btn"
+            onClick={toggleFullscreen}
+            aria-label={fullscreen ? "Exit full screen" : "Full screen"}
+          >
+            <IconExpand />
+          </button>
+        </div>
         <Outlet />
       </div>
     </div>

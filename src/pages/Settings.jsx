@@ -1,12 +1,16 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { signOut, updateProfile } from "firebase/auth";
+import { auth } from "../firebase";
+import AccountMark from "../components/AccountMark";
+import { accountName, useAuth } from "../context/AuthContext";
 import { useAppState } from "../context/AppState";
 
 const qualities = ["Auto", "720p", "1080p", "4K"];
 
 export default function Settings() {
+  const { user, refreshUser } = useAuth();
   const {
-    profileName,
-    setProfileName,
     autoplay,
     setAutoplay,
     quality,
@@ -16,35 +20,81 @@ export default function Settings() {
     continueWatching,
     myList,
   } = useAppState();
+  const [draftName, setDraftName] = useState("");
+  const [savingName, setSavingName] = useState(false);
+  const [nameError, setNameError] = useState("");
 
   useEffect(() => {
     document.title = "Settings · StreamIt";
   }, []);
 
+  useEffect(() => {
+    setDraftName(user?.displayName || "");
+  }, [user]);
+
+  async function saveName(event) {
+    event.preventDefault();
+    const next = draftName.trim();
+    if (!next || !auth.currentUser) return;
+    setSavingName(true);
+    setNameError("");
+    try {
+      await updateProfile(auth.currentUser, { displayName: next });
+      refreshUser();
+    } catch {
+      setNameError("Couldn’t save that name. Try again.");
+    } finally {
+      setSavingName(false);
+    }
+  }
+
   return (
     <div className="page settings-page">
       <header className="page-head">
         <h1>Settings</h1>
-        <p>Profile and playback preferences stay on this device.</p>
+        <p>Your name shows after you sign in. Playback preferences stay on this device.</p>
       </header>
 
       <section className="settings-card">
-        <h2>Profile</h2>
-        <label className="field">
-          <span>Display name</span>
-          <input
-            value={profileName}
-            maxLength={18}
-            onChange={(event) => setProfileName(event.target.value)}
-          />
-        </label>
-        <div className="profile-preview">
-          <img src="/avatar.svg" alt="" />
-          <div>
-            <strong>{profileName.trim() || "Guest"}</strong>
-            <span>Shown in the sidebar</span>
-          </div>
-        </div>
+        <h2>Account</h2>
+        {user ? (
+          <>
+            <form onSubmit={saveName}>
+              <label className="field">
+                <span>Display name</span>
+                <input
+                  value={draftName}
+                  maxLength={24}
+                  onChange={(event) => setDraftName(event.target.value)}
+                />
+              </label>
+              <div className="profile-preview">
+                <AccountMark user={user} />
+                <div>
+                  <strong>{accountName(user)}</strong>
+                  <span>{user.email}</span>
+                </div>
+              </div>
+              {nameError && <p className="auth-error">{nameError}</p>}
+              <div className="details-actions">
+                <button type="submit" className="btn-primary" disabled={savingName || !draftName.trim()}>
+                  {savingName ? "Saving…" : "Save name"}
+                </button>
+                <button type="button" className="btn-secondary" onClick={() => signOut(auth)}>
+                  Sign out
+                </button>
+              </div>
+            </form>
+          </>
+        ) : (
+          <>
+            <p>Sign in when you want your name on StreamIt. Movies stay open either way.</p>
+            <div className="details-actions">
+              <Link to="/login" className="btn-primary">Sign in</Link>
+              <Link to="/signup" className="btn-secondary">Create account</Link>
+            </div>
+          </>
+        )}
       </section>
 
       <section className="settings-card">
@@ -73,20 +123,22 @@ export default function Settings() {
         </div>
       </section>
 
-      <section className="settings-card">
-        <h2>Library data</h2>
-        <p className="muted">
-          {continueWatching.length} in progress · {myList.length} saved
-        </p>
-        <div className="details-actions">
-          <button type="button" className="btn-secondary" onClick={clearPlayback}>
-            Clear continue watching
-          </button>
-          <button type="button" className="btn-secondary" onClick={clearWatchlist}>
-            Clear my list
-          </button>
-        </div>
-      </section>
+      {user && (
+        <section className="settings-card">
+          <h2>Library data</h2>
+          <p className="muted">
+            {continueWatching.length} in progress · {myList.length} saved
+          </p>
+          <div className="details-actions">
+            <button type="button" className="btn-secondary" onClick={clearPlayback}>
+              Clear continue watching
+            </button>
+            <button type="button" className="btn-secondary" onClick={clearWatchlist}>
+              Clear my list
+            </button>
+          </div>
+        </section>
+      )}
 
       <section className="settings-card">
         <h2>About StreamIt</h2>

@@ -2,12 +2,14 @@ import { useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import BadgeRow, { MetaLine } from "../components/BadgeRow";
 import MediaRow from "../components/MediaRow";
+import { useAuth } from "../context/AuthContext";
 import { useAppState } from "../context/AppState";
 import { imageFor } from "../data/catalog";
 
 export default function Details() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { getTitle, titles, watchlist, toggleWatchlist, playback } = useAppState();
   const item = getTitle(id);
 
@@ -55,11 +57,13 @@ export default function Details() {
           <p className="hero-overview">{item.overview}</p>
           <div className="details-actions">
             <button type="button" className="btn-primary" onClick={() => navigate(`/watch/${item.id}`)}>
-              {canResume ? "Resume" : "Play"}
+              {user && canResume ? "Resume" : "Play"}
             </button>
-            <button type="button" className={`btn-secondary${saved ? " saved" : ""}`} onClick={() => toggleWatchlist(item.id)}>
-              {saved ? "In My List" : "Add to My List"}
-            </button>
+            {user && (
+              <button type="button" className={`btn-secondary${saved ? " saved" : ""}`} onClick={() => toggleWatchlist(item.id)}>
+                {saved ? "In My List" : "Add to My List"}
+              </button>
+            )}
           </div>
         </div>
       </section>

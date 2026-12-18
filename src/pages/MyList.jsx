@@ -1,9 +1,11 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import TitleCard from "../components/TitleCard";
+import { useAuth } from "../context/AuthContext";
 import { useAppState } from "../context/AppState";
 
 export default function MyList() {
+  const { user, ready } = useAuth();
   const { myList } = useAppState();
 
   useEffect(() => {
@@ -16,7 +18,15 @@ export default function MyList() {
         <h1>My List</h1>
         <p>Titles you saved to watch later.</p>
       </header>
-      {myList.length === 0 ? (
+      {!ready ? null : !user ? (
+        <div className="empty-panel">
+          <h2>Sign in to see your list</h2>
+          <p>Saved titles stay with your account.</p>
+          <Link className="btn-primary" to="/login">
+            Sign in
+          </Link>
+        </div>
+      ) : myList.length === 0 ? (
         <div className="empty-panel">
           <h2>Your list is empty</h2>
           <p>Save a title from its details page and it will show up here.</p>

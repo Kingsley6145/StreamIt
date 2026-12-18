@@ -1,5 +1,4 @@
 import { NavLink } from "react-router-dom";
-import { useAppState } from "../context/AppState";
 import { IconHome, IconLibrary, IconSearch, IconSettings } from "./Icons";
 
 const items = [
@@ -10,15 +9,8 @@ const items = [
 ];
 
 export default function Sidebar() {
-  const { profileName } = useAppState();
-  const name = profileName.trim() || "Guest";
-
   return (
     <aside className="sidebar">
-      <NavLink to="/settings" className="profile" title="Profile">
-        <img src="/avatar.svg" alt="" className="avatar" />
-        <span className="profile-name">{name}</span>
-      </NavLink>
       <nav className="side-nav" aria-label="Primary">
         {items.map((item) => (
           <NavLink
