@@ -1,17 +1,232 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {uid} (Firebase Auth user ID)
+    // Fields:
+    //   - uid: string (immutable, required) - the auth UID, matches document ID
+    //   - addons: map (optional) - addonId -> { id, name, type, manifestUrl, status, installedAt }
+    //   - watchlist: array of strings (optional) - catalog title IDs saved by the user
+    //   - playback: map (optional) - titleId -> { progress, updated, season?, episode?, episodeTitle? }
+    //   - updatedAt: timestamp (optional) - last write time
+    //
+    // Collection: addons
+    // Document ID: {addonId} (add-on manifest id)
+    // Fields:
+    //   - id: string (required)
+    //   - name: string (required)
+    //   - type: string (required)
+    //   - description: string (optional)
+    //   - status: string (required) - e.g. "active" | "available"
+    //
+    // Collection: addons/{addonId}/config
+    // Document ID: fixed per add-on
+    // Fields: any manifest-derived config values
+    //
+    // Access: users can only read/write their own users document.
+    // addons collection is publicly readable; writes require authentication.
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
     }
 
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    function isPositive(field) {
+      return request.resource.data[field] is number && request.resource.data[field] > 0;
+    }
+
+    function isValidList(list, maxSize) {
+      return list is list && list.size() <= maxSize;
+    }
+
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+        (request.resource.data[field] is string &&
+          request.resource.data[field].size() >= minLen &&
+          request.resource.data[field].size() <= maxLen);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    // ===============================================================
+    // Domain Validators (used in both create and update)
+    // ===============================================================
+
+    // A playback entry: { progress: number [0,1], updated: number, season?: number, episode?: number, episodeTitle?: string }
+    function isValidPlaybackEntry(data) {
+      return data is map &&
+        data.keys().hasOnly(['progress', 'updated', 'season', 'episode', 'episodeTitle']) &&
+        data.progress is number &&
+        data.progress >= 0 &&
+        data.progress <= 1 &&
+        data.updated is number &&
+        (!('season' in data) || data.season is number) &&
+        (!('episode' in data) || data.episode is number) &&
+        (!('episodeTitle' in data) || data.episodeTitle is string);
+    }
+
+    // An addon install entry: { id, name, type, manifestUrl, status, installedAt }
+    function isValidAddonEntry(data) {
+      return data is map &&
+        data.keys().hasOnly(['id', 'name', 'type', 'manifestUrl', 'status', 'installedAt']) &&
+        validStringFn(data.id, 1, 60) &&
+        validStringFn(data.name, 1, 80) &&
+        validStringFn(data.type, 1, 40) &&
+        isValidUrl(data.manifestUrl) &&
+        validStringFn(data.status, 1, 30) &&
+        data.installedAt is number;
+    }
+
+    // Helper to validate a string field inline (size bounds only)
+    function validStringFn(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
+    // Full user document schema
+    function isValidUserData(data) {
+      return hasOnlyAllowedFields(['uid', 'addons', 'watchlist', 'playback', 'updatedAt']) &&
+        data.uid is string &&
+        validStringFn(data.uid, 1, 128) &&
+        uidUnchanged() &&
+        (!('addons' in data) || isValidAddonMap(data.addons)) &&
+        (!('watchlist' in data) || isValidList(data.watchlist, 500)) &&
+        (!('playback' in data) || data.playback is map) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // Cap the number of installed add-ons per user and validate keys
+    function isValidAddonMap(data) {
+      return data is map &&
+        data.keys().size() <= 50 &&
+        data.keys().all(key, key is string && key.size() >= 1 && key.size() <= 60);
+    }
+
+    // Validate each playback entry value
+    function playbackEntriesValid() {
+      return !('playback' in request.resource.data) ||
+        request.resource.data.playback.keys().all(key, isValidPlaybackEntry(request.resource.data.playback[key]));
+    }
+
+    // Validate each addon entry value
+    function addonEntriesValid() {
+      return !('addons' in request.resource.data) ||
+        request.resource.data.addons.keys().all(key, isValidAddonEntry(request.resource.data.addons[key]));
+    }
+
+    // Watchlist items must be strings of reasonable length
+    function watchlistValid() {
+      return !('watchlist' in request.resource.data) ||
+        request.resource.data.watchlist.all(item, item is string && item.size() >= 1 && item.size() <= 80);
+    }
+
+    // ===============================================================
+    // Users collection - ownership only
+    // ===============================================================
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false; // no listing other users' documents
+
+      allow create: if
+        isOwner(userId) &&
+        hasRequiredFields(['uid']) &&
+        isValidUserData(request.resource.data) &&
+        watchlistValid() &&
+        playbackEntriesValid() &&
+        addonEntriesValid();
+
+      allow update: if
+        isOwner(userId) &&
+        uidNotModified() &&
+        isValidUserData(request.resource.data) &&
+        watchlistValid() &&
+        playbackEntriesValid() &&
+        addonEntriesValid();
+
+      allow delete: if isOwner(userId);
+    }
+
+    // ===============================================================
+    // Add-ons collection (public read, signed-in write)
+    // ===============================================================
     match /addons/{addonId} {
       allow read: if true;
-      allow create, update, delete: if request.auth != null;
+
+      allow create: if
+        isAuthenticated() &&
+        hasRequiredFields(['id', 'name', 'type', 'status']) &&
+        validStringLength('id', 1, 60) &&
+        validStringLength('name', 1, 80) &&
+        validStringLength('type', 1, 40) &&
+        validStringLength('status', 1, 30) &&
+        (!('description' in request.resource.data) || request.resource.data.description.size() <= 500) &&
+        (!('manifestUrl' in request.resource.data) || isValidUrl(request.resource.data.manifestUrl));
+
+      allow update: if
+        isAuthenticated() &&
+        hasOnlyAllowedFields(['id', 'name', 'type', 'description', 'status', 'manifestUrl']) &&
+        validStringLength('id', 1, 60) &&
+        validStringLength('name', 1, 80) &&
+        validStringLength('type', 1, 40) &&
+        validStringLength('status', 1, 30);
+
+      allow delete: if isAuthenticated();
     }
 
-    match /addons/{addonId}/config {
-      allow read, write: if request.auth != null;
+    match /addons/{addonId}/config/{configId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // ===============================================================
+    // Default deny for everything else
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

@@ -1,46 +1,45 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { useAppState } from "../context/AppState";
 
-const defaultAddons = [
+const exampleAddons = [
   {
-    id: "cinemeta",
-    name: "Cinemeta",
-    type: "Metadata",
-    description: "Movie and series information, posters and cast data.",
-    status: "active",
+    id: "example-catalogue",
+    name: "Public Domain Catalogue",
+    type: "Catalogue",
+    description: "Public-domain movies and series for discovery.",
+    status: "available",
   },
   {
-    id: "opensubtitles",
-    name: "OpenSubtitles",
+    id: "example-subtitles",
+    name: "Community Subtitles",
     type: "Subtitles",
-    description: "Subtitles in multiple languages for supported titles.",
-    status: "active",
+    description: "Community-submitted subtitle tracks.",
+    status: "available",
   },
 ];
 
 export default function Addons() {
+  const { user, ready } = useAuth();
+  const { addons, setAddon, removeAddon, loading } = useAppState();
+  const navigate = useNavigate();
+
   const [tab, setTab] = useState("installed");
   const [installUrl, setInstallUrl] = useState("");
 
-  const installedAddons = defaultAddons;
-  const exploreAddons = [
-    {
-      id: "example-catalogue",
-      name: "Public Domain Catalogue",
-      type: "Catalogue",
-      description: "Public-domain movies and series for discovery.",
-      status: "available",
-    },
-    {
-      id: "example-subtitles",
-      name: "Community Subtitles",
-      type: "Subtitles",
-      description: "Community-submitted subtitle tracks.",
-      status: "available",
-    },
-  ];
+  const installedAddons = Object.values(addons);
 
-  const activeAddons = tab === "installed" ? installedAddons : exploreAddons;
+  if (!ready || loading) {
+    return (
+      <div className="page settings-page">
+        <header className="page-head">
+          <h1>Add-ons</h1>
+          <p>Loading your add-ons…</p>
+        </header>
+      </div>
+    );
+  }
 
   return (
     <div className="page settings-page">
@@ -68,7 +67,9 @@ export default function Addons() {
         <section className="settings-card">
           <h2>Installed add-ons</h2>
           {installedAddons.length === 0 ? (
-            <p className="muted">No add-ons installed yet. Install one from its manifest URL or browse available add-ons.</p>
+            <p className="muted">
+              No add-ons installed yet. Install one from Explore or add one by manifest URL below.
+            </p>
           ) : (
             <div className="addon-list">
               {installedAddons.map((addon) => (
@@ -81,15 +82,23 @@ export default function Addons() {
                   </div>
                   <div className="addon-actions">
                     <button type="button" className="btn-secondary">Manage</button>
-                    <button type="button" className="btn-secondary">Uninstall</button>
-                  </div>
-                  {addon.id === "cinemeta" && (
-                    <div className="addon-actions">
-                      <button type="button" className="btn-secondary" onClick={() => navigate("/cinemeta")}>
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      onClick={() => removeAddon(addon.id)}
+                    >
+                      Uninstall
+                    </button>
+                    {addon.id === "cinemeta" && (
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        onClick={() => navigate("/cinemeta")}
+                      >
                         View Cinemeta Catalog
                       </button>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </article>
               ))}
             </div>
@@ -100,11 +109,11 @@ export default function Addons() {
       {tab === "explore" && (
         <section className="settings-card">
           <h2>Available add-ons</h2>
-          {exploreAddons.length === 0 ? (
+          {exampleAddons.length === 0 ? (
             <p className="muted">No add-ons available right now.</p>
           ) : (
             <div className="addon-list">
-              {exploreAddons.map((addon) => (
+              {exampleAddons.map((addon) => (
                 <article key={addon.id} className="addon-card">
                   <div className="addon-info">
                     <h3>{addon.name}</h3>
@@ -113,7 +122,16 @@ export default function Addons() {
                     <span className={`addon-status ${addon.status}`}>{addon.status}</span>
                   </div>
                   <div className="addon-actions">
-                    <button type="button" className="btn-secondary">Install</button>
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      disabled={installedAddons.some((item) => item.id === addon.id)}
+                      onClick={() => setAddon(addon)}
+                    >
+                      {installedAddons.some((item) => item.id === addon.id)
+                        ? "Installed"
+                        : "Install"}
+                    </button>
                   </div>
                 </article>
               ))}
@@ -125,7 +143,8 @@ export default function Addons() {
       <section className="settings-card">
         <h2>Install from URL</h2>
         <p className="muted">
-          Add a compatible add-on using its manifest URL (for example: <code>https://example.com/manifest.json</code>).
+          Add a compatible add-on using its manifest URL (for example:{" "}
+          <code>https://example.com/manifest.json</code>).
         </p>
         <div className="filter-row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <input
@@ -150,7 +169,15 @@ export default function Addons() {
             className="btn-secondary"
             onClick={() => {
               if (installUrl) {
-                alert(`Installed add-on from: ${installUrl}`);
+                const id = installUrl.replace(/[^a-z0-9-]/gi, "-").toLowerCase();
+                setAddon({
+                  id,
+                  name: id,
+                  type: "Catalogue",
+                  description: "Add-on installed from manifest URL.",
+                  manifestUrl: installUrl,
+                  status: "active",
+                });
                 setInstallUrl("");
               }
             }}

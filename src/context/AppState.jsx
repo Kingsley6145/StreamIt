@@ -1,6 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { getTitle, titles } from "../data/catalog";
 import { useAuth } from "./AuthContext";
+import {
+  loadUserData,
+  toggleWatchlist as fbToggleWatchlist,
+  setProgress as fbSetProgress,
+  markWatched as fbMarkWatched,
+  clearPlayback as fbClearPlayback,
+  clearWatchlist as fbClearWatchlist,
+  setAddon as fbSetAddon,
+  removeAddon as fbRemoveAddon,
+} from "../firebase/user-data";
 
 const DEVICE_KEY = "streamit-state-v1";
 
@@ -13,11 +23,8 @@ const deviceSeed = {
 const emptyPersonal = {
   watchlist: [],
   playback: {},
+  addons: {},
 };
-
-function personalKey(uid) {
-  return `streamit-personal-v1:${uid}`;
-}
 
 function loadDevice() {
   try {
@@ -35,43 +42,6 @@ function loadDevice() {
   }
 }
 
-function readPersonal(raw) {
-  const parsed = JSON.parse(raw);
-  return {
-    watchlist: Array.isArray(parsed.watchlist) ? parsed.watchlist : [],
-    playback: parsed.playback && typeof parsed.playback === "object" ? parsed.playback : {},
-  };
-}
-
-function claimLegacyPersonal() {
-  try {
-    const raw = localStorage.getItem(DEVICE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    const watchlist = Array.isArray(parsed.watchlist) ? parsed.watchlist : [];
-    const playback = parsed.playback && typeof parsed.playback === "object" ? parsed.playback : {};
-    if (watchlist.length === 0 && Object.keys(playback).length === 0) return null;
-    const device = loadDevice();
-    localStorage.setItem(DEVICE_KEY, JSON.stringify(device));
-    return { watchlist, playback };
-  } catch {
-    return null;
-  }
-}
-
-function loadPersonal(uid) {
-  try {
-    const saved = localStorage.getItem(personalKey(uid));
-    if (saved) return readPersonal(saved);
-  } catch {
-    return emptyPersonal;
-  }
-  const legacy = claimLegacyPersonal();
-  if (!legacy) return emptyPersonal;
-  localStorage.setItem(personalKey(uid), JSON.stringify(legacy));
-  return legacy;
-}
-
 const AppStateContext = createContext(null);
 
 export function AppStateProvider({ children }) {
@@ -80,69 +50,100 @@ export function AppStateProvider({ children }) {
   const uidRef = useRef(null);
   const [device, setDevice] = useState(loadDevice);
   const [personal, setPersonal] = useState(emptyPersonal);
-
-  const writePersonal = useCallback((updater) => {
-    setPersonal((current) => {
-      const next = typeof updater === "function" ? updater(current) : updater;
-      if (uidRef.current) {
-        localStorage.setItem(personalKey(uidRef.current), JSON.stringify(next));
-      }
-      return next;
-    });
-  }, []);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!ready) return;
     uidRef.current = uid;
-    setPersonal(uid ? loadPersonal(uid) : emptyPersonal);
+    if (uid) {
+      loadPersonal(uid);
+    } else {
+      setPersonal(emptyPersonal);
+      setLoading(false);
+    }
   }, [uid, ready]);
 
+  async function loadPersonal(uid) {
+    setLoading(true);
+    try {
+      const data = await loadUserData(uid);
+      setPersonal(data);
+    } catch {
+      setPersonal(emptyPersonal);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // Persist device prefs to localStorage (device-only settings)
   useEffect(() => {
     localStorage.setItem(DEVICE_KEY, JSON.stringify(device));
   }, [device]);
 
-  const toggleWatchlist = useCallback((id) => {
-    if (!uidRef.current) return;
-    writePersonal((current) => ({
-      ...current,
-      watchlist: current.watchlist.includes(id)
-        ? current.watchlist.filter((item) => item !== id)
-        : [...current.watchlist, id],
-    }));
-  }, [writePersonal]);
+  // ---- watchlist ----
+  const toggleWatchlist = useCallback(async (id) => {
+    const current = personal.watchlist;
+    const next = current.includes(id)
+      ? current.filter((item) => item !== id)
+      : [...current, id];
+    setPersonal((cur) => ({ ...cur, watchlist: next }));
+    if (uidRef.current) {
+      try {
+        await fbToggleWatchlist(uidRef.current, id);
+      } catch {
+        setPersonal((cur) => ({ ...cur, watchlist: current }));
+      }
+    }
+  }, [personal.watchlist]);
 
-  const setProgress = useCallback((id, progress) => {
-    if (!uidRef.current) return;
+  // ---- playback ----
+  const setProgress = useCallback(async (id, progress) => {
+    const current = personal.playback[id];
     const next = Math.min(0.99, Math.max(0, progress));
-    writePersonal((current) => ({
-      ...current,
+    setPersonal((cur) => ({
+      ...cur,
       playback: {
-        ...current.playback,
+        ...cur.playback,
         [id]: {
-          ...current.playback[id],
+          ...cur.playback[id],
           progress: next,
-          updated: current.playback[id]?.updated ?? Date.now(),
+          updated: Date.now(),
         },
       },
     }));
-  }, [writePersonal]);
+    if (uidRef.current) {
+      try {
+        await fbSetProgress(uidRef.current, id, next);
+      } catch {
+        setPersonal((cur) => ({ ...cur, playback: { ...cur.playback, [id]: current } }));
+      }
+    }
+  }, [personal.playback]);
 
-  const markWatched = useCallback((id, extra = {}) => {
-    if (!uidRef.current) return;
-    writePersonal((current) => ({
-      ...current,
+  const markWatched = useCallback(async (id, extra = {}) => {
+    const current = personal.playback[id];
+    setPersonal((cur) => ({
+      ...cur,
       playback: {
-        ...current.playback,
+        ...cur.playback,
         [id]: {
           progress: 0.01,
-          ...current.playback[id],
+          ...cur.playback[id],
           ...extra,
           updated: Date.now(),
         },
       },
     }));
-  }, [writePersonal]);
+    if (uidRef.current) {
+      try {
+        await fbMarkWatched(uidRef.current, id, extra);
+      } catch {
+        setPersonal((cur) => ({ ...cur, playback: { ...cur.playback, [id]: current } }));
+      }
+    }
+  }, [personal.playback]);
 
+  // ---- profile / device settings ----
   const setProfileName = useCallback((profileName) => {
     setDevice((current) => ({ ...current, profileName }));
   }, []);
@@ -155,15 +156,59 @@ export function AppStateProvider({ children }) {
     setDevice((current) => ({ ...current, quality }));
   }, []);
 
-  const clearPlayback = useCallback(() => {
-    if (!uidRef.current) return;
-    writePersonal((current) => ({ ...current, playback: {} }));
-  }, [writePersonal]);
+  // ---- addons ----
+  const setAddon = useCallback(async (addon) => {
+    const current = personal.addons;
+    setPersonal((cur) => ({
+      ...cur,
+      addons: { ...cur.addons, [addon.id]: { ...addon } },
+    }));
+    if (uidRef.current) {
+      try {
+        await fbSetAddon(uidRef.current, addon);
+      } catch {
+        setPersonal((cur) => ({ ...cur, addons: current }));
+      }
+    }
+  }, [personal.addons]);
 
-  const clearWatchlist = useCallback(() => {
-    if (!uidRef.current) return;
-    writePersonal((current) => ({ ...current, watchlist: [] }));
-  }, [writePersonal]);
+  const removeAddon = useCallback(async (addonId) => {
+    const current = personal.addons;
+    setPersonal((cur) => {
+      const next = { ...cur.addons };
+      delete next[addonId];
+      return { ...cur, addons: next };
+    });
+    if (uidRef.current) {
+      try {
+        await fbRemoveAddon(uidRef.current, addonId);
+      } catch {
+        setPersonal((cur) => ({ ...cur, addons: current }));
+      }
+    }
+  }, [personal.addons]);
+
+  const clearPlayback = useCallback(async () => {
+    setPersonal((cur) => ({ ...cur, playback: {} }));
+    if (uidRef.current) {
+      try {
+        await fbClearPlayback(uidRef.current);
+      } catch {
+        setPersonal((cur) => ({ ...cur, playback: personal.playback }));
+      }
+    }
+  }, [personal.playback]);
+
+  const clearWatchlist = useCallback(async () => {
+    setPersonal((cur) => ({ ...cur, watchlist: [] }));
+    if (uidRef.current) {
+      try {
+        await fbClearWatchlist(uidRef.current);
+      } catch {
+        setPersonal((cur) => ({ ...cur, watchlist: personal.watchlist }));
+      }
+    }
+  }, [personal.watchlist]);
 
   const value = useMemo(() => {
     const signedIn = Boolean(uid);
@@ -184,6 +229,8 @@ export function AppStateProvider({ children }) {
       ...device,
       watchlist: signedIn ? personal.watchlist : [],
       playback: signedIn ? personal.playback : {},
+      addons: signedIn ? personal.addons : {},
+      loading,
       titles,
       continueWatching,
       myList,
@@ -194,6 +241,8 @@ export function AppStateProvider({ children }) {
       setProfileName,
       setAutoplay,
       setQuality,
+      setAddon,
+      removeAddon,
       clearPlayback,
       clearWatchlist,
     };
@@ -201,12 +250,15 @@ export function AppStateProvider({ children }) {
     device,
     personal,
     uid,
+    loading,
     toggleWatchlist,
     setProgress,
     markWatched,
     setProfileName,
     setAutoplay,
     setQuality,
+    setAddon,
+    removeAddon,
     clearPlayback,
     clearWatchlist,
   ]);
