@@ -1,0 +1,78 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "uid": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 128 && newData.val() === auth.uid"
+        },
+        "watchlist": {
+          ".validate": "newData.isArray() && newData.forEach(child, child.isString() && child.val().length >= 1 && child.val().length <= 80)"
+        },
+        "playback": {
+          "$titleId": {
+            ".validate": "newData.hasChildren(['progress', 'updated'])",
+            "progress": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+            },
+            "updated": {
+              ".validate": "newData.isNumber()"
+            }
+          }
+        },
+        "addons": {
+          "$addonId": {
+            ".validate": "newData.hasChildren(['id', 'name', 'type', 'status'])",
+            "id": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+            },
+            "type": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+            },
+            "manifestUrl": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+            },
+            "status": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30"
+            },
+            "installedAt": {
+              ".validate": "newData.isNumber()"
+            }
+          }
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber()"
+        }
+      }
+    },
+    "addons": {
+      "$addonId": {
+        ".read": true,
+        ".write": "auth != null",
+        ".validate": "newData.hasChildren(['id', 'name', 'type', 'status'])",
+        "id": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+        },
+        "type": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+        },
+        "description": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+        "status": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30"
+        },
+        "manifestUrl": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+        }
+      }
+    }
+  }
+}

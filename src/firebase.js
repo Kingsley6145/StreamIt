@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { getDatabase } from "firebase/database";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDn1iYeJCGEMksvhCQzBhp0GSCM5-S3jvQ",
@@ -9,8 +9,9 @@ const firebaseConfig = {
   storageBucket: "streamit-3ac31.firebasestorage.app",
   messagingSenderId: "671665422056",
   appId: "1:671665422056:web:5f4bc8cb2a96a51587935d",
+  databaseURL: "https://streamit-3ac31-default-rtdb.firebaseio.com/",
 };
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+export const db = getDatabase(app);
