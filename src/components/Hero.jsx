@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { imageFor } from "../data/catalog";
+import { backdropFor } from "../data/catalog";
 import BadgeRow, { MetaLine } from "./BadgeRow";
 import { IconChevron } from "./Icons";
 
@@ -73,13 +73,15 @@ export default function Hero({ items }) {
           style={{ "--tint": item.tint, "--pos": item.focus }}
           aria-hidden={itemIndex !== index}
         >
-          <img
-            src={imageFor(item, 1800)}
-            alt=""
-            onError={(event) => {
-              event.currentTarget.style.opacity = "0";
-            }}
-          />
+          {backdropFor(item) && (
+            <img
+              src={backdropFor(item)}
+              alt=""
+              onError={(event) => {
+                event.currentTarget.style.opacity = "0";
+              }}
+            />
+          )}
           <div className="hero-tint" />
         </div>
       ))}

@@ -29,6 +29,7 @@ function normalizeMovie(item) {
   const year = item.release_date ? new Date(item.release_date).getFullYear() : new Date().getFullYear();
   const id = `tmdb-movie-${item.id}`;
 
+  const backdropPath = item.backdrop_path;
   return {
     id,
     title: item.title || "Untitled",
@@ -37,10 +38,12 @@ function normalizeMovie(item) {
     runtime: formatRuntime(item.runtime || 0),
     runtimeMinutes: item.runtime || 0,
     year,
+    rating: item.vote_average || null,
     imdb: null,
     language: item.original_language || "EN",
     overview: item.overview || "No overview available.",
     photo: posterPath ? `${IMAGE_BASE}/w500${posterPath}` : "",
+    backdrop: backdropPath ? `${IMAGE_BASE}/w1280${backdropPath}` : "",
     focus: "50% 40%",
     tint: "rgba(180, 180, 180, 0.2)",
     art: { tone: "neutral", kicker: "Movie", lines: ["Movie"], size: 28 },
@@ -51,6 +54,7 @@ function normalizeMovie(item) {
 function normalizeTv(item) {
   if (!item) return null;
   const posterPath = item.poster_path;
+  const backdropPath = item.backdrop_path;
   const year = item.first_air_date ? new Date(item.first_air_date).getFullYear() : new Date().getFullYear();
   const id = `tmdb-tv-${item.id}`;
 
@@ -62,10 +66,12 @@ function normalizeTv(item) {
     runtime: formatRuntime(item.episode_run_time?.[0] || 0),
     runtimeMinutes: item.episode_run_time?.[0] || 0,
     year,
+    rating: item.vote_average || null,
     imdb: null,
     language: item.original_language || "EN",
     overview: item.overview || "No overview available.",
     photo: posterPath ? `${IMAGE_BASE}/w500${posterPath}` : "",
+    backdrop: backdropPath ? `${IMAGE_BASE}/w1280${backdropPath}` : "",
     focus: "50% 40%",
     tint: "rgba(180, 180, 180, 0.2)",
     art: { tone: "neutral", kicker: "Series", lines: ["Series"], size: 28 },
@@ -86,9 +92,10 @@ function genreNames(ids) {
   return ids.map((id) => GENRE_MAP[id] || `Genre ${id}`).filter(Boolean);
 }
 
-/** Format runtime minutes as "Xh Ym" or "Xm". */
+/** Format runtime minutes as "Xh Ym" or "Xm". Returns null when unknown. */
 export function formatRuntime(totalMinutes) {
   const minutes = Math.max(0, Math.round(totalMinutes));
+  if (minutes === 0) return null;
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
   if (hours && rest) return `${hours}h ${rest}m`;
@@ -263,6 +270,13 @@ export function getDocumentaryIds(count = 8) {
 export function imageFor(item, width = 1400) {
   if (!item) return null;
   if (item.photo && item.photo.startsWith("http")) return item.photo;
+  return null;
+}
+
+/** Get backdrop (background) image URL for a catalog item. Returns null when no backdrop exists. */
+export function backdropFor(item, width = 1280) {
+  if (!item) return null;
+  if (item.backdrop && item.backdrop.startsWith("http")) return item.backdrop;
   return null;
 }
 

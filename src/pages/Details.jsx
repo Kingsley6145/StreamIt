@@ -4,7 +4,7 @@ import BadgeRow, { MetaLine } from "../components/BadgeRow";
 import MediaRow from "../components/MediaRow";
 import { useAuth } from "../context/AuthContext";
 import { useAppState } from "../context/AppState";
-import { imageFor } from "../data/catalog";
+import { backdropFor } from "../data/catalog";
 
 export default function Details() {
   const { id } = useParams();
@@ -41,13 +41,15 @@ export default function Details() {
   return (
     <div className="details">
       <section className="details-hero" style={{ "--tint": item.tint, "--pos": item.focus }}>
-        <img
-          src={imageFor(item, 1800)}
-          alt=""
-          onError={(event) => {
-            event.currentTarget.style.opacity = "0";
-          }}
-        />
+        {backdropFor(item) && (
+          <img
+            src={backdropFor(item)}
+            alt=""
+            onError={(event) => {
+              event.currentTarget.style.opacity = "0";
+            }}
+          />
+        )}
         <div className="hero-tint" />
         <div className="hero-scrim" />
         <div className="hero-copy details-copy">

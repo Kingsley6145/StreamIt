@@ -1,6 +1,6 @@
 export default function BadgeRow({ item }) {
-  const imdb = Number(item.imdb);
-  const imdbScore = Number.isFinite(imdb) ? imdb.toFixed(1) : null;
+  const rating = Number(item.rating);
+  const imdbScore = Number.isFinite(rating) ? rating.toFixed(1) : null;
   return (
     <div className="badges">
       {item.certification && <span className="chip">{item.certification}</span>}
@@ -18,7 +18,7 @@ export default function BadgeRow({ item }) {
 }
 
 export function MetaLine({ item }) {
-  const parts = [item.type, item.genres[0], item.runtime, String(item.year)];
+  const parts = [item.type, item.genres[0], item.runtime, String(item.year)].filter(Boolean);
   return (
     <p className="meta-line">
       {parts.map((part, index) => (
