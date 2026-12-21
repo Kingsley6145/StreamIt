@@ -1107,7 +1107,7 @@ img { max-width: 100%; }
   .expand-btn { display: none; }
   .shell-main:not(.home) .account-menu { display: none; }
   .sidebar-desktop .side-nav { flex-direction: row; width: 100%; justify-content: space-around; padding: 0; flex: none; }
-  .shell-main:not(.home) { padding-top: 56px; }
+  .shell-main:not(.home) { padding-top: 20px; }
   .shell-main { margin-left: 0; padding-bottom: 72px; }
   .hero, .details-hero { min-height: 460px; height: 78vh; }
   .hero-copy, .page-head, .result-count, .settings-card, .episode-block, .library-list, .poster-grid { left: 20px; right: 20px; }
