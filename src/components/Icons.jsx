@@ -169,6 +169,14 @@ export function IconAddons() {
   );
 }
 
+export function IconHamburger() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 6h18v2H3zM3 12h18v2H3zM3 18h18v2H3z" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function IconChevron({ direction = "right" }) {
   const rotate = direction === "left" ? 180 : 0;
   return (

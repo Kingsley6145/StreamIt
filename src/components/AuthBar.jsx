@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
 import AccountMark from "./AccountMark";
@@ -9,6 +9,8 @@ export default function AuthBar() {
   const { user, ready } = useAuth();
   const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
+  const location = useLocation();
+  const isHome = location.pathname === "/";
 
   useEffect(() => {
     if (!open) return undefined;
@@ -30,6 +32,8 @@ export default function AuthBar() {
     return <span className="auth-bar-spacer" aria-hidden="true" />;
   }
 
+  const name = accountName(user);
+
   if (!user) {
     return (
       <div className="auth-bar">
@@ -43,38 +47,41 @@ export default function AuthBar() {
     );
   }
 
-  const name = accountName(user);
-
   return (
-    <div className="account-menu" ref={menuRef}>
-      <button
-        type="button"
-        className="account-chip"
-        aria-expanded={open}
-        aria-haspopup="menu"
-        onClick={() => setOpen((current) => !current)}
-      >
-        <AccountMark user={user} />
-        <span className="account-chip-name">{name}</span>
-      </button>
-      {open && (
-        <div className="account-pop" role="menu">
-          <p className="account-pop-email">{user.email}</p>
-          <Link to="/settings" role="menuitem" onClick={() => setOpen(false)}>
-            Settings
-          </Link>
+    <>
+      {isHome && (
+        <div className="account-menu" ref={menuRef}>
           <button
             type="button"
-            role="menuitem"
-            onClick={() => {
-              setOpen(false);
-              signOut(auth);
-            }}
+            className="account-chip"
+            aria-expanded={open}
+            aria-haspopup="menu"
+            onClick={() => setOpen((current) => !current)}
           >
-            Sign out
+            <AccountMark user={user} />
+            <span className="account-chip-name">{name}</span>
           </button>
+          {open && (
+            <div className="account-pop" role="menu">
+              <p className="account-pop-email">{user.email}</p>
+              <Link to="/settings" role="menuitem" onClick={() => setOpen(false)}>
+                Settings
+              </Link>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setOpen(false);
+                  signOut(auth);
+                }}
+              >
+                Sign out
+              </button>
+            </div>
+          )}
         </div>
       )}
-    </div>
+      {!isHome && <span className="auth-bar-spacer" aria-hidden="true" />}
+    </>
   );
 }
