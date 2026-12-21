@@ -15,3 +15,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getDatabase(app);
+
+// Firebase Functions region + project for the add-on proxy
+export const FUNCTIONS_REGION = "us-central1";
+export const FUNCTIONS_PROJECT_ID = "streamit-3ac31";
+export const FUNCTIONS_ORIGIN = `https://${FUNCTIONS_REGION}-${FUNCTIONS_PROJECT_ID}.cloudfunctions.net`;

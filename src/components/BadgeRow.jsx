@@ -1,13 +1,17 @@
 export default function BadgeRow({ item }) {
+  const imdb = Number(item.imdb);
+  const imdbScore = Number.isFinite(imdb) ? imdb.toFixed(1) : null;
   return (
     <div className="badges">
       {item.certification && <span className="chip">{item.certification}</span>}
       {item.status && <span className="chip">{item.status}</span>}
       {item.status && <span className="badge-plus">+</span>}
-      <span className="imdb-lockup">
-        <span className="imdb-mark">IMDb</span>
-        <span>{item.imdb.toFixed(1)}</span>
-      </span>
+      {imdbScore && (
+        <span className="imdb-lockup">
+          <span className="imdb-mark">IMDb</span>
+          <span>{imdbScore}</span>
+        </span>
+      )}
       <span className="chip">{item.language}</span>
     </div>
   );

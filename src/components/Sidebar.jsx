@@ -1,10 +1,11 @@
 import { NavLink } from "react-router-dom";
-import { IconHome, IconLibrary, IconSearch, IconSettings } from "./Icons";
+import { IconAddons, IconHome, IconLibrary, IconSearch, IconSettings } from "./Icons";
 
 const items = [
   { to: "/", label: "Home", icon: IconHome, end: true },
   { to: "/search", label: "Search", icon: IconSearch },
   { to: "/library", label: "Library", icon: IconLibrary },
+  { to: "/addons", label: "Add-ons", icon: IconAddons },
   { to: "/settings", label: "Settings", icon: IconSettings },
 ];
 

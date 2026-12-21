@@ -1,24 +1,38 @@
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import ContinueWatching from "../components/ContinueWatching";
 import Hero from "../components/Hero";
 import MediaRow from "../components/MediaRow";
 import { useAppState } from "../context/AppState";
-import { documentaryIds, featuredIds, titles, titlesByIds, trendingMovieIds, trendingSeriesIds } from "../data/catalog";
 
 export default function Home() {
-  const { continueWatching } = useAppState();
+  const { titles: catalogTitles, catalogLoading, continueWatching } = useAppState();
 
   useEffect(() => {
     document.title = "StreamIt";
   }, []);
 
-  const mixedIds = useMemo(() => {
-    const movies = titles.filter(t => t.type === "Movie").map(t => t.id);
-    const series = titles.filter(t => t.type === "Series").map(t => t.id);
-    const docs = titles.filter(t => t.type === "Documentary").map(t => t.id);
-    const combined = [...movies, ...series, ...docs].sort(() => Math.random() - 0.5);
-    return combined;
-  }, []);
+  if (catalogLoading) {
+    return (
+      <div className="page">
+        <header className="page-head">
+          <h1>StreamIt</h1>
+          <p>Loading catalog…</p>
+        </header>
+      </div>
+    );
+  }
+
+  const movies = catalogTitles.filter((t) => t.type === "Movie");
+  const series = catalogTitles.filter((t) => t.type === "Series");
+  const docs = catalogTitles.filter((t) => t.type === "Documentary");
+
+  const featuredIds = movies.slice(0, 7).map((t) => t.id);
+  const trendingMovieIds = movies.slice(0, 12).map((t) => t.id);
+  const trendingSeriesIds = series.slice(0, 10).map((t) => t.id);
+  const documentaryIds = docs.slice(0, 8).map((t) => t.id);
+  const mixedIds = [...movies, ...series, ...docs].sort(() => Math.random() - 0.5).map((t) => t.id);
+
+  const titlesByIds = (ids) => ids.map((id) => catalogTitles.find((t) => t.id === id)).filter(Boolean);
 
   return (
     <div className="home">

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useAppState } from "../context/AppState";
+import { addonProxyGet } from "../utils/addonProxy";
 
 const exampleAddons = [
   {
@@ -27,6 +28,7 @@ export default function Addons() {
 
   const [tab, setTab] = useState("installed");
   const [installUrl, setInstallUrl] = useState("");
+  const [fetchingManifest, setFetchingManifest] = useState(false);
 
   const installedAddons = Object.values(addons);
 
@@ -165,24 +167,32 @@ export default function Addons() {
           />
           <button
             type="button"
-            disabled={!installUrl}
+            disabled={!installUrl || fetchingManifest}
             className="btn-secondary"
-            onClick={() => {
-              if (installUrl) {
-                const id = installUrl.replace(/[^a-z0-9-]/gi, "-").toLowerCase();
+            onClick={async () => {
+              if (!installUrl) return;
+              setFetchingManifest(true);
+              try {
+                const manifest = await addonProxyGet("manifest", { url: installUrl });
+                const id = manifest.id || installUrl.replace(/[^a-z0-9-]/gi, "-").toLowerCase();
                 setAddon({
                   id,
-                  name: id,
-                  type: "Catalogue",
-                  description: "Add-on installed from manifest URL.",
+                  name: manifest.name || id,
+                  type: manifest.type || "Catalogue",
+                  description: manifest.description || "Add-on installed from manifest URL.",
                   manifestUrl: installUrl,
                   status: "active",
+                  ...(manifest.id ? { resources: manifest.resources } : {}),
                 });
                 setInstallUrl("");
+              } catch (err) {
+                alert(`Failed to install add-on: ${err.message}`);
+              } finally {
+                setFetchingManifest(false);
               }
             }}
           >
-            Install
+            {fetchingManifest ? "Fetching…" : "Install"}
           </button>
         </div>
       </section>

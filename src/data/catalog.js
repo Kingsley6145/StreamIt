@@ -1,612 +1,92 @@
-const photo = (id, width = 1400) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=75`;
+/**
+ * TMDB API integration for real movie/series data.
+ * Docs: https://developer.themoviedb.org/reference/intro/getting-started
+ *
+ * Requires VITE_TMDB_API_KEY in .env (API key auth).
+ */
 
-export const titles = [
-  {
-    id: "permafrost",
-    title: "Permafrost",
-    type: "Movie",
-    genres: ["Action", "Thriller"],
-    runtime: "1h 45m",
-    runtimeMinutes: 105,
-    year: 2026,
-    certification: "R",
-    status: "RELEASED",
-    imdb: 5.9,
-    language: "SV",
-    overview:
-      "When a deadly virus falls into the wrong hands, two hopelessly mismatched cops must partner up to stop an attack during Stockholm's Nobel Prize ceremony.",
-    photo: "photo-1483664852095-d6cc6870702d",
-    focus: "72% 28%",
-    tint: "rgba(255, 92, 140, 0.45)",
-    art: { tone: "ice", kicker: "Stockholm", lines: ["Permafrost"], size: 28 },
-  },
-  {
-    id: "you-can-see-everything",
-    title: "You Can See Everything",
-    type: "Documentary",
-    genres: ["Documentary", "Crime"],
-    runtime: "2h 55m",
-    runtimeMinutes: 175,
-    year: 2026,
-    certification: "ED",
-    imdb: 8.6,
-    language: "EN",
-    overview:
-      "Days before she's sent to prison, notorious Silicon Valley founder Elizabeth Holmes invites a skeptical film crew to document her every move. What begins as an intimate portrait of a public felon becomes a mind-bending three-year journey into the abyss.",
-    photo: "photo-1524504388940-b1c1722653e1",
-    focus: "68% 30%",
-    tint: "rgba(255, 170, 120, 0.18)",
-    art: { tone: "warm", kicker: "Documentary", lines: ["You Can", "See"], size: 32 },
-  },
-  {
-    id: "whalefall",
-    title: "Whalefall",
-    type: "Movie",
-    genres: ["Thriller", "Adventure"],
-    runtime: "1h 50m",
-    runtimeMinutes: 110,
-    year: 2026,
-    certification: "PG-13",
-    status: "RELEASED",
-    imdb: 6.8,
-    language: "EN",
-    overview:
-      "A diver trapped inside a sinking whale has one hour of air and a father he still cannot forgive. Every kick toward the light costs him something he cannot get back.",
-    photo: "photo-1559827260-dc66d52bef19",
-    focus: "50% 40%",
-    tint: "rgba(40, 140, 170, 0.35)",
-    art: { tone: "sea", kicker: "Deep", lines: ["Whalefall"], size: 26 },
-  },
-  {
-    id: "street-fighter",
-    title: "Street Fighter",
-    type: "Movie",
-    genres: ["Action"],
-    runtime: "1h 50m",
-    runtimeMinutes: 110,
-    year: 2026,
-    certification: "PG-13",
-    status: "RELEASED",
-    imdb: 6.4,
-    language: "EN",
-    overview:
-      "Champions from twelve cities are dropped into one locked district. The last fighter standing wins the purse — and the right to leave.",
-    photo: "photo-1549719386-74dfcbf7dbed",
-    focus: "50% 30%",
-    tint: "rgba(40, 90, 255, 0.28)",
-    art: { tone: "blue", kicker: "Tournament", lines: ["Street", "Fighter"], size: 30 },
-  },
-  {
-    id: "bourne-legacy",
-    title: "The Bourne Legacy",
-    type: "Movie",
-    genres: ["Action", "Thriller"],
-    runtime: "2h 6m",
-    runtimeMinutes: 126,
-    year: 2012,
-    certification: "PG-13",
-    status: "RELEASED",
-    imdb: 6.6,
-    language: "EN",
-    overview:
-      "When the program that made him is burned, an operative has to outrun the people who still own his name. The city is a map, and every safe house is already gone.",
-    photo: "photo-1477959858617-67f85cf4f1df",
-    focus: "60% 40%",
-    tint: "rgba(180, 190, 210, 0.15)",
-    art: { tone: "steel", kicker: "Operative", lines: ["Bourne"], size: 34 },
-  },
-  {
-    id: "the-gentlemen",
-    title: "The Gentlemen",
-    type: "Series",
-    genres: ["Crime", "Drama"],
-    runtime: "52m",
-    runtimeMinutes: 92,
-    year: 2024,
-    certification: "TV-MA",
-    status: "RELEASED",
-    imdb: 8.0,
-    language: "EN",
-    overview:
-      "An heir inherits an estate and the criminal empire hiding under its floors. Keeping the family name clean means learning how the money actually moves.",
-    photo: "photo-1517604931442-7e0c8ed2963c",
-    focus: "70% 40%",
-    tint: "rgba(180, 40, 40, 0.2)",
-    art: { tone: "wine", kicker: "Series", lines: ["The", "Gentlemen"], size: 28 },
-    episodes: [
-      { season: 1, episode: 1, title: "Refined Aggression", runtime: "52m", overview: "Eddie arrives at the estate and meets the people who already run it." },
-      { season: 1, episode: 2, title: "Tick Tock", runtime: "48m", overview: "A debt comes due before the family has agreed who is in charge." },
-      { season: 1, episode: 3, title: "The Gospel According to Susie", runtime: "51m", overview: "Susie offers a deal that keeps the estate standing and the heir cornered." },
-      { season: 1, episode: 4, title: "Bad Daddy", runtime: "54m", overview: "An old partner returns with a claim nobody wrote down." },
-    ],
-  },
-  {
-    id: "avengers-doomsday",
-    title: "Avengers: Doomsday",
-    type: "Movie",
-    genres: ["Action", "Sci-Fi"],
-    runtime: "2h 28m",
-    runtimeMinutes: 148,
-    year: 2026,
-    certification: "PG-13",
-    status: "RELEASED",
-    imdb: 7.4,
-    language: "EN",
-    overview:
-      "A signal from a dead timeline pulls every remaining hero into one last briefing. The threat is not an army. It is a decision they already made.",
-    photo: "photo-1462331940025-496dfbfc7564",
-    focus: "50% 40%",
-    tint: "rgba(40, 180, 90, 0.25)",
-    art: { tone: "green", kicker: "Avengers", lines: ["Doomsday"], size: 28 },
-  },
-  {
-    id: "dune-part-three",
-    title: "Dune: Part Three",
-    type: "Movie",
-    genres: ["Sci-Fi", "Adventure"],
-    runtime: "2h 42m",
-    runtimeMinutes: 162,
-    year: 2026,
-    certification: "PG-13",
-    status: "RELEASED",
-    imdb: 8.4,
-    language: "EN",
-    overview:
-      "The desert keeps its promises. Paul walks south with an empire behind him and a future that has already started answering in his voice.",
-    photo: "photo-1509316785289-025f5b846b35",
-    focus: "50% 45%",
-    tint: "rgba(220, 160, 70, 0.35)",
-    art: { tone: "sand", kicker: "Arrakis", lines: ["Dune", "Part Three"], size: 32, tracking: "0.12em" },
-  },
-  {
-    id: "bad-day",
-    title: "Bad Day",
-    type: "Movie",
-    genres: ["Thriller", "Comedy"],
-    runtime: "1h 41m",
-    runtimeMinutes: 101,
-    year: 2026,
-    certification: "R",
-    status: "RELEASED",
-    imdb: 6.9,
-    language: "EN",
-    overview:
-      "One stolen car, two cops who hate each other, and a city that keeps adding errands. Nobody gets home before midnight.",
-    photo: "photo-1449824913935-59a10b8d2000",
-    focus: "50% 45%",
-    tint: "rgba(0, 180, 170, 0.25)",
-    art: { tone: "teal", kicker: "Tonight", lines: ["Bad", "Day"], size: 40 },
-  },
-  {
-    id: "spider-man-brand-new-day",
-    title: "Spider-Man: Brand New Day",
-    type: "Movie",
-    genres: ["Action", "Adventure"],
-    runtime: "2h 14m",
-    runtimeMinutes: 134,
-    year: 2026,
-    certification: "PG-13",
-    status: "RELEASED",
-    imdb: 7.8,
-    language: "EN",
-    overview:
-      "Peter tries to keep a normal week. The city has other plans, and they all know his name before he says it.",
-    photo: "photo-1480714378408-67cf0d13bc1b",
-    focus: "55% 30%",
-    tint: "rgba(220, 40, 50, 0.28)",
-    art: { tone: "red", kicker: "New York", lines: ["Spider-Man"], size: 26 },
-  },
-  {
-    id: "proxies",
-    title: "Proxies",
-    type: "Movie",
-    genres: ["Thriller", "Sci-Fi"],
-    runtime: "1h 58m",
-    runtimeMinutes: 118,
-    year: 2026,
-    certification: "R",
-    status: "RELEASED",
-    imdb: 7.1,
-    language: "EN",
-    overview:
-      "A courier is hired to deliver a person who is not supposed to wake up. Halfway across the country, the cargo starts giving directions.",
-    photo: "photo-1550684848-fac1c5b4e853",
-    focus: "50% 50%",
-    tint: "rgba(200, 20, 40, 0.35)",
-    art: { tone: "blood", lines: ["Proxies"], size: 34 },
-  },
-  {
-    id: "clayface",
-    title: "Clayface",
-    type: "Movie",
-    genres: ["Horror", "Crime"],
-    runtime: "1h 52m",
-    runtimeMinutes: 112,
-    year: 2026,
-    certification: "R",
-    status: "RELEASED",
-    imdb: 6.7,
-    language: "EN",
-    overview:
-      "An actor loses his face and finds he can wear anyone's. The city starts reporting murders committed by people who were somewhere else.",
-    photo: "photo-1506794778202-cad84cf45f1d",
-    focus: "50% 20%",
-    tint: "rgba(160, 20, 20, 0.4)",
-    art: { tone: "blood", lines: ["Clayface"], size: 30 },
-  },
-  {
-    id: "wildwood",
-    title: "Wildwood",
-    type: "Movie",
-    genres: ["Animation", "Adventure"],
-    runtime: "1h 47m",
-    runtimeMinutes: 107,
-    year: 2026,
-    certification: "PG",
-    status: "RELEASED",
-    imdb: 7.5,
-    language: "EN",
-    overview:
-      "Two kids follow a missing brother into a forest that keeps its own government. The birds are not on their side.",
-    photo: "photo-1441974231531-c6227db76b6e",
-    focus: "50% 40%",
-    tint: "rgba(90, 140, 60, 0.3)",
-    art: { tone: "forest", kicker: "Animated", lines: ["Wildwood"], size: 28 },
-  },
-  {
-    id: "i-play-rocky",
-    title: "I Play Rocky",
-    type: "Movie",
-    genres: ["Drama", "Sport"],
-    runtime: "2h 4m",
-    runtimeMinutes: 124,
-    year: 2026,
-    certification: "PG-13",
-    status: "RELEASED",
-    imdb: 7.2,
-    language: "EN",
-    overview:
-      "A struggling fighter is cast as a legend and starts training like the role might actually punch back. The cameras stay on after the bell.",
-    photo: "photo-1517438476312-10d79c077509",
-    focus: "50% 30%",
-    tint: "rgba(255, 230, 200, 0.2)",
-    art: { tone: "paper", ink: "dark", lines: ["I Play", "Rocky"], size: 32 },
-  },
-  {
-    id: "night-bureau",
-    title: "Night Bureau",
-    type: "Series",
-    genres: ["Crime", "Mystery"],
-    runtime: "46m",
-    runtimeMinutes: 46,
-    year: 2025,
-    certification: "TV-MA",
-    status: "RELEASED",
-    imdb: 7.9,
-    language: "EN",
-    overview:
-      "A night desk at a city paper still answers the phone. Most tips are nothing. One of them knows the newsroom better than the staff does.",
-    photo: "photo-1495020689067-958852a7765e",
-    focus: "50% 40%",
-    tint: "rgba(80, 100, 180, 0.25)",
-    art: { tone: "navy", kicker: "Series", lines: ["Night", "Bureau"], size: 30 },
-    episodes: [
-      { season: 1, episode: 1, title: "Copy Desk", runtime: "46m", overview: "The overnight editor takes a call that should have gone to the police." },
-      { season: 1, episode: 2, title: "Correction", runtime: "44m", overview: "A printed story starts changing in the archives." },
-      { season: 1, episode: 3, title: "Hold the Front", runtime: "49m", overview: "Somebody in the building is writing the next edition early." },
-    ],
-  },
-  {
-    id: "glass-harbor",
-    title: "Glass Harbor",
-    type: "Series",
-    genres: ["Drama"],
-    runtime: "55m",
-    runtimeMinutes: 55,
-    year: 2025,
-    certification: "TV-14",
-    status: "RELEASED",
-    imdb: 8.1,
-    language: "EN",
-    overview:
-      "A coastal town sells calm to tourists and keeps its real weather indoors. One summer, a family reunion cracks the glass.",
-    photo: "photo-1507525428034-b723cf961d3e",
-    focus: "50% 55%",
-    tint: "rgba(80, 160, 190, 0.25)",
-    art: { tone: "sea", kicker: "Series", lines: ["Glass", "Harbor"], size: 30 },
-    episodes: [
-      { season: 1, episode: 1, title: "High Tide", runtime: "55m", overview: "The eldest daughter comes home for a weekend that was planned as a funeral." },
-      { season: 1, episode: 2, title: "Let", runtime: "52m", overview: "The boathouse has a guest who paid for the whole month in cash." },
-    ],
-  },
-  {
-    id: "low-orbit",
-    title: "Low Orbit",
-    type: "Series",
-    genres: ["Sci-Fi", "Drama"],
-    runtime: "49m",
-    runtimeMinutes: 49,
-    year: 2026,
-    certification: "TV-14",
-    status: "RELEASED",
-    imdb: 7.6,
-    language: "EN",
-    overview:
-      "A maintenance crew on a tourist station notices the Earth below them is eight minutes ahead. Mission control says to ignore the clock.",
-    photo: "photo-1451187580459-43490279c0fa",
-    focus: "50% 50%",
-    tint: "rgba(80, 120, 255, 0.3)",
-    art: { tone: "navy", kicker: "Series", lines: ["Low", "Orbit"], size: 34 },
-    episodes: [
-      { season: 1, episode: 1, title: "Window Seat", runtime: "49m", overview: "A routine spacewalk picks up a radio signal from tomorrow." },
-      { season: 1, episode: 2, title: "Delay", runtime: "47m", overview: "The crew votes on whether to tell the passengers." },
-    ],
-  },
-  {
-    id: "after-the-silence",
-    title: "After the Silence",
-    type: "Series",
-    genres: ["Drama", "Mystery"],
-    runtime: "58m",
-    runtimeMinutes: 58,
-    year: 2023,
-    certification: "TV-MA",
-    status: "RELEASED",
-    imdb: 8.3,
-    language: "EN",
-    overview:
-      "A conductor returns to the orchestra that fired her and finds the second chair playing a piece that was never published.",
-    photo: "photo-1465847899084-d164df4dedc6",
-    focus: "50% 40%",
-    tint: "rgba(160, 120, 80, 0.25)",
-    art: { tone: "wine", kicker: "Series", lines: ["After the", "Silence"], size: 28 },
-    episodes: [
-      { season: 1, episode: 1, title: "Downbeat", runtime: "58m", overview: "Rehearsal starts without the score she remembers writing." },
-    ],
-  },
-  {
-    id: "the-understudy",
-    title: "The Understudy",
-    type: "Series",
-    genres: ["Drama", "Thriller"],
-    runtime: "51m",
-    runtimeMinutes: 51,
-    year: 2025,
-    certification: "TV-MA",
-    status: "RELEASED",
-    imdb: 8.2,
-    language: "EN",
-    overview:
-      "The second-choice actress finally goes on stage and the reviews change overnight. The lead insists the applause is being recorded.",
-    photo: "photo-1503095396549-807759245b35",
-    focus: "50% 35%",
-    tint: "rgba(190, 90, 60, 0.25)",
-    art: { tone: "wine", kicker: "Series", lines: ["The", "Understudy"], size: 30 },
-    episodes: [
-      { season: 1, episode: 1, title: "Curtain Call", runtime: "51m", overview: "A food poisoning rumor puts the understudy under the lights a week early." },
-      { season: 1, episode: 2, title: "Notes", runtime: "48m", overview: "The director's notes start describing performances that have not happened yet." },
-      { season: 1, episode: 3, title: "Stage Door", runtime: "53m", overview: "Someone has been selling the cast list to a tabloid." },
-      { season: 1, episode: 4, title: "Opening Night", runtime: "56m", overview: "The lead returns, and neither woman wants to share the final bow." },
-    ],
-  },
-  {
-    id: "red-mesa",
-    title: "Red Mesa",
-    type: "Series",
-    genres: ["Western", "Crime"],
-    runtime: "54m",
-    runtimeMinutes: 54,
-    year: 2024,
-    certification: "TV-MA",
-    status: "RELEASED",
-    imdb: 7.8,
-    language: "EN",
-    overview:
-      "A county sheriff on the mesa discovers the town's new solar farm is a laundering operation, and half her deputies are already on the payroll.",
-    photo: "photo-1473580044384-7ba9967e16a0",
-    focus: "50% 45%",
-    tint: "rgba(200, 120, 60, 0.3)",
-    art: { tone: "sand", kicker: "Series", lines: ["Red", "Mesa"], size: 34 },
-    episodes: [
-      { season: 1, episode: 1, title: "Dust Rights", runtime: "54m", overview: "A surveyor's truck is found stripped outside the solar fence." },
-      { season: 1, episode: 2, title: "Panels", runtime: "50m", overview: "The sheriff counts the trucks coming in and none of the power going out." },
-      { season: 1, episode: 3, title: "Water Debt", runtime: "55m", overview: "An old ranching family signs a contract they cannot read in English." },
-    ],
-  },
-  {
-    id: "fault-line",
-    title: "Fault Line",
-    type: "Series",
-    genres: ["Thriller", "Mystery"],
-    runtime: "47m",
-    runtimeMinutes: 47,
-    year: 2026,
-    certification: "TV-14",
-    status: "RELEASED",
-    imdb: 7.5,
-    language: "EN",
-    overview:
-      "A seismologist's prediction model starts forecasting an earthquake that does not exist on any map, in a town that also does not.",
-    photo: "photo-1518098268026-4e89f1a2cd8e",
-    focus: "50% 50%",
-    tint: "rgba(120, 130, 150, 0.3)",
-    art: { tone: "steel", kicker: "Series", lines: ["Fault", "Line"], size: 32 },
-    episodes: [
-      { season: 1, episode: 1, title: "Aftershock", runtime: "47m", overview: "A tremor registers at a magnitude the region cannot produce." },
-      { season: 1, episode: 2, title: "Epicenter", runtime: "45m", overview: "The coordinates land inside a decommissioned research facility." },
-    ],
-  },
-  {
-    id: "static-garden",
-    title: "Static Garden",
-    type: "Series",
-    genres: ["Sci-Fi", "Horror"],
-    runtime: "44m",
-    runtimeMinutes: 44,
-    year: 2026,
-    certification: "TV-MA",
-    status: "RELEASED",
-    imdb: 7.2,
-    language: "EN",
-    overview:
-      "A botanist on a listening station grows a plant from spores that arrived inside a broadcast. It grows toward the antenna, not the sun.",
-    photo: "photo-1502082553048-f009c37129b9",
-    focus: "50% 40%",
-    tint: "rgba(70, 160, 90, 0.3)",
-    art: { tone: "forest", kicker: "Series", lines: ["Static", "Garden"], size: 30 },
-    episodes: [
-      { season: 1, episode: 1, title: "Germination", runtime: "44m", overview: "The seedling doubles in size overnight, between two scheduled broadcasts." },
-      { season: 1, episode: 2, title: "Carrier Wave", runtime: "42m", overview: "The plant appears on the station's own video feed before the camera sees it." },
-      { season: 1, episode: 3, title: "Pruning", runtime: "46m", overview: "Cutting it back only changes what the signal carries." },
-    ],
-  },
-  {
-    id: "the-last-reef",
-    title: "The Last Reef",
-    type: "Documentary",
-    genres: ["Documentary", "Nature"],
-    runtime: "1h 32m",
-    runtimeMinutes: 92,
-    year: 2025,
-    certification: "PG",
-    status: "RELEASED",
-    imdb: 8.4,
-    language: "EN",
-    overview:
-      "Three marine biologists spend a final season cataloguing a reef that bleached for the fourth time. The footage is a love letter and a case file.",
-    photo: "photo-1546026423-cc4642628d2b",
-    focus: "50% 55%",
-    tint: "rgba(60, 170, 190, 0.3)",
-    art: { tone: "sea", kicker: "Documentary", lines: ["The Last", "Reef"], size: 32 },
-  },
-  {
-    id: "high-steel",
-    title: "High Steel",
-    type: "Documentary",
-    genres: ["Documentary", "History"],
-    runtime: "1h 24m",
-    runtimeMinutes: 84,
-    year: 2023,
-    certification: "PG-13",
-    status: "RELEASED",
-    imdb: 7.9,
-    language: "EN",
-    overview:
-      "The ironworkers who built the city's bridges tell the whole story from the beam: the falls, the feuds, and the men who were never on the payroll list.",
-    photo: "photo-1486406146926-c627a92ad1ab",
-    focus: "50% 40%",
-    tint: "rgba(150, 160, 180, 0.25)",
-    art: { tone: "steel", kicker: "Documentary", lines: ["High", "Steel"], size: 34 },
-  },
-  {
-    id: "grid-down",
-    title: "Grid Down",
-    type: "Documentary",
-    genres: ["Documentary"],
-    runtime: "1h 41m",
-    runtimeMinutes: 101,
-    year: 2026,
-    certification: "PG-13",
-    status: "RELEASED",
-    imdb: 7.6,
-    language: "EN",
-    overview:
-      "Eleven days without power in a major capital, told minute by minute from the control room that kept the lights of one district on anyway.",
-    photo: "photo-1519389950473-47ba0277781c",
-    focus: "50% 45%",
-    tint: "rgba(240, 200, 90, 0.22)",
-    art: { tone: "warm", kicker: "Documentary", lines: ["Grid", "Down"], size: 34 },
-  },
-  {
-    id: "fastest-gardeners",
-    title: "The Fastest Gardeners",
-    type: "Documentary",
-    genres: ["Documentary", "Sport"],
-    runtime: "1h 19m",
-    runtimeMinutes: 79,
-    year: 2024,
-    certification: "PG",
-    status: "RELEASED",
-    imdb: 7.1,
-    language: "EN",
-    overview:
-      "Competitive gardeners race a ninety-day season to grow the show bench tomato. Rivalries run deeper than the soil they are caught sampling.",
-    photo: "photo-1416879595882-3373a0480b5b",
-    focus: "50% 50%",
-    tint: "rgba(120, 190, 100, 0.25)",
-    art: { tone: "forest", kicker: "Documentary", lines: ["The Fastest", "Gardeners"], size: 28 },
-  },
-  {
-    id: "signal-in-the-ice",
-    title: "Signal in the Ice",
-    type: "Documentary",
-    genres: ["Documentary"],
-    runtime: "1h 38m",
-    runtimeMinutes: 98,
-    year: 2024,
-    certification: "PG",
-    status: "RELEASED",
-    imdb: 7.7,
-    language: "EN",
-    overview:
-      "Researchers camped on a Greenland shelf record a sound that repeats every eleven minutes. The film stays with them until the ice answers.",
-    photo: "photo-1483664852095-d6cc6870702d",
-    focus: "50% 60%",
-    tint: "rgba(140, 190, 220, 0.3)",
-    art: { tone: "ice", kicker: "Documentary", lines: ["Signal"], size: 34 },
-  },
-  {
-    id: "paper-empires",
-    title: "Paper Empires",
-    type: "Documentary",
-    genres: ["Documentary", "History"],
-    runtime: "1h 44m",
-    runtimeMinutes: 104,
-    year: 2022,
-    certification: "PG-13",
-    status: "RELEASED",
-    imdb: 7.3,
-    language: "EN",
-    overview:
-      "Four newsrooms, one decade, and the advertisers who decided which stories were expensive. Built from memos, not narrators.",
-    photo: "photo-1495020689067-958852a7765e",
-    focus: "40% 40%",
-    tint: "rgba(200, 180, 140, 0.2)",
-    art: { tone: "paper", ink: "dark", kicker: "Documentary", lines: ["Paper", "Empires"], size: 30 },
-  },
-  {
-    id: "the-long-take",
-    title: "The Long Take",
-    type: "Documentary",
-    genres: ["Documentary"],
-    runtime: "1h 29m",
-    runtimeMinutes: 89,
-    year: 2021,
-    certification: "PG",
-    status: "RELEASED",
-    imdb: 7.0,
-    language: "EN",
-    overview:
-      "A camera operator talks through the shots she is proud of and the one she wishes she had cut. The film never leaves the editing room.",
-    photo: "photo-1478720568477-152d9b164e26",
-    focus: "50% 45%",
-    tint: "rgba(240, 200, 140, 0.2)",
-    art: { tone: "warm", kicker: "Documentary", lines: ["The Long", "Take"], size: 30 },
-  },
-];
+const TMDB_BASE = "https://api.themoviedb.org/3";
+const IMAGE_BASE = "https://image.tmdb.org/t/p";
+const POPULAR_PAGES = 3; // fetch 3 pages of popular movies + TV
 
-const byId = Object.fromEntries(titles.map((item) => [item.id, item]));
+const API_KEY = import.meta.env.VITE_TMDB_API_KEY || "";
 
-export function getTitle(id) {
-  return byId[id];
+let loadedTitles = {};
+let titlesLoaded = false;
+let loadingPromise = null;
+
+let searchCache = {};
+
+function tmdbHeaders() {
+  if (!API_KEY) return {};
+  return { "Authorization": `Bearer ${API_KEY}` };
 }
 
-export function imageFor(item, width = 1400) {
-  if (!item?.photo) return "";
-  return photo(item.photo, width);
+/** Normalize a TMDB movie result into our catalog shape. */
+function normalizeMovie(item) {
+  if (!item) return null;
+  const posterPath = item.poster_path;
+  const year = item.release_date ? new Date(item.release_date).getFullYear() : new Date().getFullYear();
+  const id = `tmdb-movie-${item.id}`;
+
+  return {
+    id,
+    title: item.title || "Untitled",
+    type: "Movie",
+    genres: item.genre_ids ? genreNames(item.genre_ids) : [],
+    runtime: formatRuntime(item.runtime || 0),
+    runtimeMinutes: item.runtime || 0,
+    year,
+    imdb: null,
+    language: item.original_language || "EN",
+    overview: item.overview || "No overview available.",
+    photo: posterPath ? `${IMAGE_BASE}/w500${posterPath}` : "",
+    focus: "50% 40%",
+    tint: "rgba(180, 180, 180, 0.2)",
+    art: { tone: "neutral", kicker: "Movie", lines: ["Movie"], size: 28 },
+  };
 }
 
+/** Normalize a TMDB TV result into our catalog shape. */
+function normalizeTv(item) {
+  if (!item) return null;
+  const posterPath = item.poster_path;
+  const year = item.first_air_date ? new Date(item.first_air_date).getFullYear() : new Date().getFullYear();
+  const id = `tmdb-tv-${item.id}`;
+
+  return {
+    id,
+    title: item.name || "Untitled",
+    type: "Series",
+    genres: item.genre_ids ? genreNames(item.genre_ids) : [],
+    runtime: formatRuntime(item.episode_run_time?.[0] || 0),
+    runtimeMinutes: item.episode_run_time?.[0] || 0,
+    year,
+    imdb: null,
+    language: item.original_language || "EN",
+    overview: item.overview || "No overview available.",
+    photo: posterPath ? `${IMAGE_BASE}/w500${posterPath}` : "",
+    focus: "50% 40%",
+    tint: "rgba(180, 180, 180, 0.2)",
+    art: { tone: "neutral", kicker: "Series", lines: ["Series"], size: 28 },
+  };
+}
+
+/** Map TMDB genre IDs to names (subset of common ones). */
+const GENRE_MAP = {
+  28: "Action", 12: "Adventure", 16: "Animation", 35: "Comedy", 80: "Crime",
+  99: "Documentary", 18: "Drama", 10751: "Family", 14: "Fantasy", 36: "History",
+  27: "Horror", 10402: "Music", 9648: "Mystery", 10749: "Romance", 878: "Sci-Fi",
+  10770: "TV Movie", 53: "Thriller", 10752: "War", 37: "Western",
+  10759: "Action & Adventure", 10762: "Kids", 10763: "News", 10764: "Reality",
+  10765: "Sci-Fi & Fantasy", 10766: "Soap", 10767: "Talk", 10768: "War & Politics",
+};
+
+function genreNames(ids) {
+  return ids.map((id) => GENRE_MAP[id] || `Genre ${id}`).filter(Boolean);
+}
+
+/** Format runtime minutes as "Xh Ym" or "Xm". */
 export function formatRuntime(totalMinutes) {
   const minutes = Math.max(0, Math.round(totalMinutes));
   const hours = Math.floor(minutes / 60);
@@ -616,64 +96,187 @@ export function formatRuntime(totalMinutes) {
   return `${rest}m`;
 }
 
+/** Format remaining runtime based on progress. */
 export function remainingLabel(totalMinutes, progress) {
   const left = Math.max(1, Math.round(totalMinutes * (1 - progress)));
   return `${formatRuntime(left)} left`;
 }
 
-export const featuredIds = [
-  "permafrost",
-  "you-can-see-everything",
-  "dune-part-three",
-  "clayface",
-  "whalefall",
-  "bad-day",
-  "the-gentlemen",
-];
-
-export const trendingMovieIds = [
-  "avengers-doomsday",
-  "dune-part-three",
-  "bad-day",
-  "spider-man-brand-new-day",
-  "proxies",
-  "clayface",
-  "wildwood",
-  "i-play-rocky",
-  "permafrost",
-  "whalefall",
-];
-
-export const trendingSeriesIds = [
-  "the-gentlemen",
-  "night-bureau",
-  "glass-harbor",
-  "low-orbit",
-  "after-the-silence",
-  "the-understudy",
-  "red-mesa",
-  "fault-line",
-  "static-garden",
-];
-
-export const documentaryIds = [
-  "you-can-see-everything",
-  "signal-in-the-ice",
-  "paper-empires",
-  "the-long-take",
-  "the-last-reef",
-  "high-steel",
-  "grid-down",
-  "fastest-gardeners",
-];
-
-export function titlesByIds(ids) {
-  return ids.map((id) => byId[id]).filter(Boolean);
+/** Fetch a TMDB endpoint. */
+async function fetchTmdb(path, params = {}) {
+  if (!API_KEY) throw new Error("TMDB API key not configured. Set VITE_TMDB_API_KEY in .env");
+  const qs = new URLSearchParams({ ...params, api_key: API_KEY, language: "en-US" });
+  const url = `${TMDB_BASE}${path}?${qs.toString()}`;
+  const response = await fetch(url, { cache: "force-cache" });
+  if (!response.ok) throw new Error(`TMDB ${response.status}`);
+  return response.json();
 }
 
+/** Load a broad catalog from TMDB popular movies + TV shows. */
+export async function loadCatalog() {
+  if (titlesLoaded) return;
+  if (loadingPromise) return loadingPromise;
+
+  loadingPromise = (async () => {
+    const seen = new Set();
+    const titles = {};
+
+    // Load popular movies across multiple pages
+    for (let page = 1; page <= POPULAR_PAGES; page++) {
+      try {
+        const data = await fetchTmdb("/movie/popular", { page });
+        for (const item of data.results || []) {
+          const norm = normalizeMovie(item);
+          if (!norm || seen.has(norm.id)) continue;
+          seen.add(norm.id);
+          titles[norm.id] = norm;
+        }
+      } catch (err) {
+        console.error(`[catalog] Failed to load popular movies page ${page}:`, err.message);
+      }
+    }
+
+    // Load popular TV shows across multiple pages
+    for (let page = 1; page <= POPULAR_PAGES; page++) {
+      try {
+        const data = await fetchTmdb("/tv/popular", { page });
+        for (const item of data.results || []) {
+          const norm = normalizeTv(item);
+          if (!norm || seen.has(norm.id)) continue;
+          seen.add(norm.id);
+          titles[norm.id] = norm;
+        }
+      } catch (err) {
+        console.error(`[catalog] Failed to load popular TV page ${page}:`, err.message);
+      }
+    }
+
+    loadedTitles = titles;
+    titlesLoaded = true;
+    console.log(`[catalog] Loaded ${Object.keys(titles).length} titles from TMDB`);
+  })();
+
+  return loadingPromise;
+}
+
+/** Search TMDB multi (movies + TV) for a specific query. */
+export async function searchCatalog(query) {
+  const trimmed = query.trim();
+  if (!trimmed) return Object.values(loadedTitles);
+
+  const cacheKey = trimmed.toLowerCase();
+  if (searchCache[cacheKey]) return searchCache[cacheKey];
+
+  try {
+    const data = await fetchTmdb("/search/multi", { query: trimmed });
+    const normalized = [];
+    const seenIds = new Set();
+
+    for (const item of data.results || []) {
+      // media_type can be "movie", "tv", or "person" — skip people
+      if (item.media_type === "movie") {
+        const norm = normalizeMovie(item);
+        if (norm && !seenIds.has(norm.id)) {
+          seenIds.add(norm.id);
+          normalized.push(norm);
+        }
+      } else if (item.media_type === "tv") {
+        const norm = normalizeTv(item);
+        if (norm && !seenIds.has(norm.id)) {
+          seenIds.add(norm.id);
+          normalized.push(norm);
+        }
+      }
+    }
+
+    // Merge into main catalog so Details/Watch can find them by ID
+    for (const item of normalized) {
+      loadedTitles[item.id] = item;
+    }
+
+    searchCache[cacheKey] = normalized;
+    return normalized;
+  } catch (err) {
+    console.error(`[catalog] Search failed for "${trimmed}":`, err.message);
+    return Object.values(loadedTitles).filter((t) =>
+      t.title.toLowerCase().includes(trimmed.toLowerCase())
+    );
+  }
+}
+
+/** Get a title by ID. */
+export function getTitle(id) {
+  return loadedTitles[id] || null;
+}
+
+/** Get all loaded titles. */
+export function getTitles() {
+  return Object.values(loadedTitles);
+}
+
+/** Get titles grouped by type. */
+export function titlesByType() {
+  return Object.values(loadedTitles).reduce(
+    (acc, t) => {
+      (acc[t.type] = acc[t.type] || []).push(t);
+      return acc;
+    },
+    {}
+  );
+}
+
+/** Export the currently loaded titles. */
+export const titles = Object.values(loadedTitles);
+
+/** Export IDs by category for Home row filtering. */
+export function getIdsByType(type) {
+  return Object.values(loadedTitles)
+    .filter((t) => t.type === type)
+    .map((t) => t.id);
+}
+
+/** Export featured IDs (first N movies). */
+export function getFeaturedIds(count = 7) {
+  const movies = Object.values(loadedTitles).filter((t) => t.type === "Movie");
+  return movies.slice(0, count).map((t) => t.id);
+}
+
+/** Export trending movie IDs. */
+export function getTrendingMovieIds(count = 12) {
+  const movies = Object.values(loadedTitles).filter((t) => t.type === "Movie");
+  return movies.slice(0, count).map((t) => t.id);
+}
+
+/** Export trending series IDs. */
+export function getTrendingSeriesIds(count = 10) {
+  const series = Object.values(loadedTitles).filter((t) => t.type === "Series");
+  return series.slice(0, count).map((t) => t.id);
+}
+
+/** Export documentary IDs. */
+export function getDocumentaryIds(count = 8) {
+  const docs = Object.values(loadedTitles).filter((t) => t.type === "Documentary");
+  return docs.slice(0, count).map((t) => t.id);
+}
+
+/** Get poster image URL for a catalog item. Returns null when no poster exists. */
+export function imageFor(item, width = 1400) {
+  if (!item) return null;
+  if (item.photo && item.photo.startsWith("http")) return item.photo;
+  return null;
+}
+
+/** Filter titles by IDs. */
+export function titlesByIds(ids) {
+  return ids.map((id) => loadedTitles[id]).filter(Boolean);
+}
+
+/** Get next title ID in rotation. */
 export function nextTitleId(currentId) {
-  const order = [...trendingMovieIds, ...trendingSeriesIds, ...documentaryIds];
+  const order = [...getTrendingMovieIds(), ...getTrendingSeriesIds(), ...getDocumentaryIds()];
   const index = order.indexOf(currentId);
   if (index === -1) return order[0];
   return order[(index + 1) % order.length];
 }
+
+export default { loadCatalog, searchCatalog, getTitle, getTitles, titlesByIds, imageFor, formatRuntime, nextTitleId };

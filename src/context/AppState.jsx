@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { getTitle, titles } from "../data/catalog";
+import { loadCatalog, searchCatalog, getTitle, getTitles } from "../data/catalog";
 import { useAuth } from "./AuthContext";
 import {
   loadUserData,
@@ -51,6 +51,9 @@ export function AppStateProvider({ children }) {
   const [device, setDevice] = useState(loadDevice);
   const [personal, setPersonal] = useState(emptyPersonal);
   const [loading, setLoading] = useState(false);
+  const [titles, setTitles] = useState([]);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [catalogError, setCatalogError] = useState(null);
 
   useEffect(() => {
     if (!ready) return;
@@ -79,6 +82,21 @@ export function AppStateProvider({ children }) {
   useEffect(() => {
     localStorage.setItem(DEVICE_KEY, JSON.stringify(device));
   }, [device]);
+
+  // Load catalog from TVmaze on app start
+  useEffect(() => {
+    setCatalogLoading(true);
+    setCatalogError(null);
+
+    loadCatalog()
+      .then(() => setTitles(getTitles()))
+      .catch((err) => {
+        console.error("[catalog] Failed to load catalog:", err);
+        setCatalogError(err.message);
+        setTitles(getTitles()); // fallback to whatever local titles exist
+      })
+      .finally(() => setCatalogLoading(false));
+  }, [ready]);
 
   // ---- watchlist ----
   const toggleWatchlist = useCallback(async (id) => {
@@ -150,10 +168,6 @@ export function AppStateProvider({ children }) {
 
   const setAutoplay = useCallback((autoplay) => {
     setDevice((current) => ({ ...current, autoplay }));
-  }, []);
-
-  const setQuality = useCallback((quality) => {
-    setDevice((current) => ({ ...current, quality }));
   }, []);
 
   // ---- addons ----
@@ -232,6 +246,8 @@ export function AppStateProvider({ children }) {
       addons: signedIn ? personal.addons : {},
       loading,
       titles,
+      catalogLoading,
+      catalogError,
       continueWatching,
       myList,
       getTitle,
@@ -240,7 +256,6 @@ export function AppStateProvider({ children }) {
       markWatched,
       setProfileName,
       setAutoplay,
-      setQuality,
       setAddon,
       removeAddon,
       clearPlayback,
@@ -251,12 +266,14 @@ export function AppStateProvider({ children }) {
     personal,
     uid,
     loading,
+    titles,
+    catalogLoading,
+    catalogError,
     toggleWatchlist,
     setProgress,
     markWatched,
     setProfileName,
     setAutoplay,
-    setQuality,
     setAddon,
     removeAddon,
     clearPlayback,

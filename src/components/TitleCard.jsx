@@ -1,16 +1,17 @@
 import { Link } from "react-router-dom";
 import { imageFor } from "../data/catalog";
 
-function hideImage(event) {
-  event.currentTarget.style.display = "none";
-}
-
 export default function TitleCard({ item }) {
   const art = item.art ?? { lines: [item.title], tone: "navy" };
+
+  function hideImage(event) {
+    event.currentTarget.style.display = "none";
+  }
+
   return (
     <Link to={`/title/${item.id}`} className="title-card">
       <div className={`art tone-${art.tone} ink-${art.ink || "light"}`}>
-        <img src={imageFor(item, 600)} alt="" onError={hideImage} />
+        <img src={item.posterUrl || imageFor(item, 600)} alt="" onError={hideImage} />
         <div className="art-shade" />
         <div className="art-copy">
           {art.kicker && <span className="art-kicker">{art.kicker}</span>}

@@ -1,24 +1,48 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { IconSearch } from "../components/Icons";
 import TitleCard from "../components/TitleCard";
 import { useAppState } from "../context/AppState";
+import { searchCatalog } from "../data/catalog";
 
 const filters = ["All", "Movie", "Series", "Documentary", "Action", "Thriller", "Sci-Fi"];
 
 export default function Search() {
-  const { titles } = useAppState();
+  const { titles: catalogTitles } = useAppState();
   const [params, setParams] = useSearchParams();
   const query = params.get("q") ?? "";
   const filter = params.get("filter") ?? "All";
+  const [searchResults, setSearchResults] = useState([]);
+  const [searchLoading, setSearchLoading] = useState(false);
 
   useEffect(() => {
     document.title = query ? `Search “${query}” · StreamIt` : "Search · StreamIt";
   }, [query]);
 
+  useEffect(() => {
+    if (!query.trim()) {
+      setSearchResults([]);
+      return;
+    }
+    setSearchLoading(true);
+    searchCatalog(query)
+      .then((results) => {
+        setSearchResults(results);
+        setSearchLoading(false);
+      })
+      .catch((err) => {
+        console.error("[search] Failed:", err);
+        setSearchResults([]);
+        setSearchLoading(false);
+      });
+  }, [query]);
+
   const results = useMemo(() => {
+    if (searchLoading) return searchResults;
+    if (query.trim()) return searchResults;
+
     const needle = query.trim().toLowerCase();
-    return titles.filter((item) => {
+    return catalogTitles.filter((item) => {
       const matchesFilter =
         filter === "All" ||
         item.type === filter ||
@@ -31,7 +55,7 @@ export default function Search() {
         item.genres.join(" ").toLowerCase().includes(needle)
       );
     });
-  }, [titles, query, filter]);
+  }, [catalogTitles, query, filter, searchResults, searchLoading]);
 
   function update(next) {
     const merged = { q: query, filter, ...next };
@@ -68,6 +92,11 @@ export default function Search() {
           ))}
         </div>
       </header>
+      {searchLoading && query.trim() && (
+        <div className="page-head">
+          <p className="muted">Searching…</p>
+        </div>
+      )}
       <p className="result-count">
         {results.length} {results.length === 1 ? "title" : "titles"}
       </p>
