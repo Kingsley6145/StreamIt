@@ -1,10 +1,4 @@
-import {
-  get,
-  ref,
-  remove,
-  update,
-  serverTimestamp,
-} from "firebase/database";
+import { get, ref, remove, update } from "firebase/database";
 import { db } from "../firebase";
 
 const USERS = "users";
@@ -17,8 +11,14 @@ export async function loadUserData(uid) {
   const snap = await get(userRef(uid));
   if (!snap.exists()) return { watchlist: [], playback: {}, addons: {} };
   const data = snap.val() || {};
+  const rawWatchlist = data.watchlist;
+  const watchlist = Array.isArray(rawWatchlist)
+    ? rawWatchlist
+    : rawWatchlist && typeof rawWatchlist === "object"
+      ? Object.values(rawWatchlist).filter((item) => typeof item === "string")
+      : [];
   return {
-    watchlist: Array.isArray(data.watchlist) ? data.watchlist : [],
+    watchlist,
     playback: data.playback && typeof data.playback === "object" ? data.playback : {},
     addons: data.addons && typeof data.addons === "object" ? data.addons : {},
   };
@@ -32,7 +32,7 @@ export async function setProgress(uid, id, progress, extra = {}) {
       progress: next,
       updated: Date.now(),
     },
-    updatedAt: serverTimestamp(),
+    updatedAt: Date.now(),
   });
 }
 
@@ -43,22 +43,22 @@ export async function markWatched(uid, id, extra = {}) {
       ...extra,
       updated: Date.now(),
     },
-    updatedAt: serverTimestamp(),
+    updatedAt: Date.now(),
   });
 }
 
 export async function clearPlayback(uid) {
-  await update(userRef(uid), { playback: {}, updatedAt: serverTimestamp() });
+  await update(userRef(uid), { playback: {}, updatedAt: Date.now() });
 }
 
 export async function clearWatchlist(uid) {
-  await update(userRef(uid), { watchlist: [], updatedAt: serverTimestamp() });
+  await update(userRef(uid), { watchlist: [], updatedAt: Date.now() });
 }
 
 export async function setAddon(uid, addon) {
   await update(userRef(uid), {
-    [`addons/${addon.id}`]: { ...addon, installedAt: serverTimestamp() },
-    updatedAt: serverTimestamp(),
+    [`addons/${addon.id}`]: { ...addon, installedAt: Date.now() },
+    updatedAt: Date.now(),
   });
 }
 
@@ -72,6 +72,6 @@ export async function toggleWatchlist(uid, id) {
   const next = watchlist.includes(id)
     ? watchlist.filter((item) => item !== id)
     : [...watchlist, id];
-  await update(userRef(uid), { watchlist: next, updatedAt: serverTimestamp() });
+  await update(userRef(uid), { watchlist: next, updatedAt: Date.now() });
   return next;
 }
