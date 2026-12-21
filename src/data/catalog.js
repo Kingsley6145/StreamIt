@@ -46,7 +46,7 @@ function normalizeMovie(item) {
     backdrop: backdropPath ? `${IMAGE_BASE}/w1280${backdropPath}` : "",
     focus: "50% 40%",
     tint: "rgba(180, 180, 180, 0.2)",
-    art: { tone: "neutral", kicker: "Movie", lines: ["Movie"], size: 28 },
+    art: { tone: "neutral", lines: [], size: 28 },
   };
 }
 
@@ -74,7 +74,7 @@ function normalizeTv(item) {
     backdrop: backdropPath ? `${IMAGE_BASE}/w1280${backdropPath}` : "",
     focus: "50% 40%",
     tint: "rgba(180, 180, 180, 0.2)",
-    art: { tone: "neutral", kicker: "Series", lines: ["Series"], size: 28 },
+    art: { tone: "neutral", lines: [], size: 28 },
   };
 }
 
