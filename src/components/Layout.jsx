@@ -25,7 +25,7 @@ export default function Layout() {
   return (
     <div className="shell">
       <Sidebar />
-      <div className={`shell-main${location.pathname !== "/" ? " has-header" : ""}`} key={location.pathname}>
+      <div className={`shell-main${location.pathname === "/" ? " home" : ""}`} key={location.pathname}>
         <div className="top-actions">
           <AuthBar />
           <button
