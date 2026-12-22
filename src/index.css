@@ -1004,6 +1004,13 @@ img { max-width: 100%; }
   border-left: 3px solid white;
   border-right: 3px solid white;
 }
+/* Volume icon + fullscreen grouped and pushed to the far right */
+.watch-right-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
 .volume { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .volume input { width: 90px; accent-color: white; }
 

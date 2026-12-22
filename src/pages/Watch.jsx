@@ -364,39 +364,41 @@ export default function Watch() {
           <span className="time">
             {clock(current)} / {clock(duration)}
           </span>
-          <div className="volume-popup-wrap">
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={toggleVolume}
-              aria-label={muted ? "Unmute" : "Mute"}
-            >
-              <IconVolume muted={muted || volume === 0} />
-            </button>
-            {showVolumePopup && (
-              <div className="volume-popup" role="dialog" aria-label="Volume">
-                <input
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.05"
-                  value={muted ? 0 : volume}
-                  aria-label="Volume"
-                  onChange={(event) => {
-                    setVolume(Number(event.target.value));
-                    setMuted(false);
-                  }}
-                />
-              </div>
-            )}
-          </div>
           <button type="button" className="text-btn" onClick={cycleQuality}>
             {quality}
           </button>
           <span className="runtime-note">{formatRuntime(item.runtimeMinutes)}</span>
-          <button type="button" className="icon-btn" onClick={toggleFullscreen} aria-label="Full screen">
-            <IconExpand />
-          </button>
+          <div className="watch-right-controls">
+            <div className="volume-popup-wrap">
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={toggleVolume}
+                aria-label={muted ? "Unmute" : "Mute"}
+              >
+                <IconVolume muted={muted || volume === 0} />
+              </button>
+              {showVolumePopup && (
+                <div className="volume-popup" role="dialog" aria-label="Volume">
+                  <input
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.05"
+                    value={muted ? 0 : volume}
+                    aria-label="Volume"
+                    onChange={(event) => {
+                      setVolume(Number(event.target.value));
+                      setMuted(false);
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+            <button type="button" className="icon-btn" onClick={toggleFullscreen} aria-label="Full screen">
+              <IconExpand />
+            </button>
+          </div>
         </div>
       </footer>
     </div>
