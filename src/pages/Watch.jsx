@@ -364,9 +364,6 @@ export default function Watch() {
           <span className="time">
             {clock(current)} / {clock(duration)}
           </span>
-          <button type="button" className="text-btn" onClick={cycleQuality}>
-            {quality}
-          </button>
           <span className="runtime-note">{formatRuntime(item.runtimeMinutes)}</span>
           <div className="watch-right-controls">
             <div className="volume-popup-wrap">
@@ -395,6 +392,9 @@ export default function Watch() {
                 </div>
               )}
             </div>
+            <button type="button" className="text-btn" onClick={cycleQuality}>
+              {quality}
+            </button>
             <button type="button" className="icon-btn" onClick={toggleFullscreen} aria-label="Full screen">
               <IconExpand />
             </button>
