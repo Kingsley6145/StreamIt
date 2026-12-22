@@ -921,6 +921,14 @@ img { max-width: 100%; }
 }
 .watch.show-ui { cursor: default; }
 .watch video { width: 100%; height: 100vh; object-fit: contain; background: black; display: block; }
+/* Portrait mobile: letterbox video into the taller screen so it fills nicely
+   when entering fullscreen on play */
+.watch:fullscreen video,
+.watch video:fullscreen {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 .watch-scrim {
   position: absolute;
   inset: 0;

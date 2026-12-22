@@ -191,12 +191,32 @@ export default function Watch() {
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
+      // On mobile in portrait, enter fullscreen on play so the video
+      // fills the screen in portrait. Must run inside a user gesture.
+      if (isMobilePortrait() && !document.fullscreenElement) {
+        nodeFullscreen().then(() => {
+          video.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+        });
+        return;
+      }
       video.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
     } else {
       video.pause();
       setPlaying(false);
       setUi(true);
     }
+  }
+
+  function isMobilePortrait() {
+    if (typeof window === "undefined" || !window.matchMedia) return false;
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) return false;
+    return window.matchMedia("(orientation: portrait)").matches;
+  }
+
+  function nodeFullscreen() {
+    const node = document.querySelector(".watch");
+    if (!node || !node.requestFullscreen) return Promise.resolve(false);
+    return node.requestFullscreen().then(() => true).catch(() => false);
   }
 
   function toggleVolume() {
@@ -208,14 +228,15 @@ export default function Watch() {
   }
 
   async function toggleFullscreen() {
-    const node = document.querySelector(".watch");
-    if (!node) return;
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await node.requestFullscreen();
-    } catch {
-      /* fullscreen can be denied; controls still work */
+    if (document.fullscreenElement) {
+      try {
+        await document.exitFullscreen();
+      } catch {
+        /* fullscreen can be denied; controls still work */
+      }
+      return;
     }
+    await nodeFullscreen();
   }
 
   function onLoaded() {
