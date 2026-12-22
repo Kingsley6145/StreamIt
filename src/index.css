@@ -1105,7 +1105,7 @@ img { max-width: 100%; }
   .sidebar:hover, .sidebar:focus-within { width: 100%; box-shadow: none; }
   .profile { display: none; }
   .expand-btn { display: none; }
-  .shell-main:not(.home) .account-menu { display: none; }
+  .shell-main .account-menu { display: inline-flex; }
   .sidebar-desktop .side-nav { flex-direction: row; width: 100%; justify-content: space-around; padding: 0; flex: none; }
   .shell-main:not(.home) { padding-top: 20px; }
   .shell-main { margin-left: 0; padding-bottom: 72px; }
@@ -1121,7 +1121,14 @@ img { max-width: 100%; }
   .empty-panel, .settings-card { margin-left: 20px; margin-right: 20px; }
   .cw-card { flex-basis: 250px; width: 250px; }
   .top-actions { top: 10px; right: 10px; }
-  .account-chip-name { max-width: 88px; }
+  .hero-dots { left: 50%; right: auto; transform: translateX(-50%); }
+  .hero-copy { text-align: center; }
+  .hero-copy .hero-title { margin: 0 auto; text-align: center; }
+  .hero-copy .meta-line { justify-content: center; }
+  .hero-copy .badges { justify-content: center; }
+  .hero-copy .hero-overview { margin: 14px auto 0 auto; text-align: center; }
+  .account-chip-name { display: none; }
+  .account-chip { border-radius: 50%; width: 38px; height: 38px; padding: 5px; gap: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
