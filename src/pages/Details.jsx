@@ -1,22 +1,33 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import BadgeRow, { MetaLine } from "../components/BadgeRow";
 import MediaRow from "../components/MediaRow";
 import { useAuth } from "../context/AuthContext";
 import { useAppState } from "../context/AppState";
-import { backdropFor } from "../data/catalog";
+import { backdropFor, getMovieDetails, getTvDetails, getAllSeasonEpisodes } from "../data/catalog";
 
 export default function Details() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { getTitle, titles, watchlist, toggleWatchlist, playback } = useAppState();
+  const { getTitle, titles, watchlist, toggleWatchlist, playback, catalogLoading } = useAppState();
   const item = getTitle(id);
 
   useEffect(() => {
-    document.title = item ? `${item.title} · StreamIt` : "Not found · StreamIt";
+    document.title = item ? `${item.title} · StreamIt` : catalogLoading ? "StreamIt" : "Not found · StreamIt";
     window.scrollTo(0, 0);
-  }, [item]);
+  }, [item, catalogLoading]);
+
+  if (catalogLoading) {
+    return (
+      <div className="page">
+        <div className="empty-panel">
+          <h2>Loading catalog…</h2>
+          <p>Please wait while titles load, then click View Details again.</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!item) {
     return (
@@ -38,6 +49,21 @@ export default function Details() {
     (candidate) => candidate.id !== item.id && (candidate.type === item.type || candidate.genres.some((genre) => item.genres.includes(genre))),
   );
 
+  const [details, setDetails] = useState(null);
+  const [seasonEpisodes, setSeasonEpisodes] = useState(null);
+  const [expandedSeason, setExpandedSeason] = useState(null);
+
+  useEffect(() => {
+    ;(async () => {
+      const d = item.type === "Movie" ? await getMovieDetails(item.id) : await getTvDetails(item.id);
+      setDetails(d);
+      if (item.type === "Series" && d) {
+        const se = await getAllSeasonEpisodes(item.id);
+        setSeasonEpisodes(se);
+      }
+    })();
+  }, [item]);
+
   return (
     <div className="details">
       <section className="details-hero" style={{ "--tint": item.tint, "--pos": item.focus }}>
@@ -57,6 +83,33 @@ export default function Details() {
           <MetaLine item={item} />
           <BadgeRow item={item} />
           <p className="hero-overview">{item.overview}</p>
+
+          {/* Director / Writer / Cast */}
+          {details && (
+            <div className="details-meta">
+              {details.director && (
+                <div className="meta-row">
+                  <span className="meta-label">Director</span>
+                  <span className="meta-value">{details.director.name}</span>
+                </div>
+              )}
+              {details.writer && (
+                <div className="meta-row">
+                  <span className="meta-label">Writer</span>
+                  <span className="meta-value">{details.writer.name}</span>
+                </div>
+              )}
+              {details.cast && details.cast.length > 0 && (
+                <div className="meta-row">
+                  <span className="meta-label">Cast</span>
+                  <span className="meta-value">
+                    {details.cast.map((c) => c.name).join(", ")}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="details-actions">
             <button type="button" className="btn-primary" onClick={() => navigate(`/watch/${item.id}`)}>
               {user && canResume ? "Resume" : "Play"}
@@ -70,28 +123,41 @@ export default function Details() {
         </div>
       </section>
 
-      {item.episodes?.length > 0 && (
+      {/* TV Season Episodes Expandable Section */}
+      {item.type === "Series" && details && seasonEpisodes && (
         <section className="episode-block">
           <h2>Episodes</h2>
-          <ol className="episode-list">
-            {item.episodes.map((episode) => (
-              <li key={`${episode.season}-${episode.episode}`}>
-                <button
-                  type="button"
-                  onClick={() => navigate(`/watch/${item.id}?s=${episode.season}&e=${episode.episode}`)}
-                >
-                  <span className="ep-index">
-                    {episode.season}×{episode.episode}
-                  </span>
-                  <span className="ep-copy">
-                    <strong>{episode.title}</strong>
-                    <span>{episode.overview}</span>
-                  </span>
-                  <span className="ep-runtime">{episode.runtime}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
+          {Object.entries(seasonEpisodes).map(([seasonNum, episodes]) => (
+            <div key={`season-${seasonNum}`} className="season-expander">
+              <div
+                className="season-header"
+                onClick={() => setExpandedSeason(seasonNum === expandedSeason ? null : seasonNum)}
+              >
+                Season {seasonNum}: {episodes.length} episodes
+              </div>
+              {expandedSeason === seasonNum && (
+                <ol className="episode-list">
+                  {episodes.map((episode) => (
+                    <li key={`${episode.season}-${episode.episode}`}>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/watch/${item.id}?s=${episode.season}&e=${episode.episode}`)}
+                      >
+                        <span className="ep-index">
+                          S{episode.season}E{episode.episode}
+                        </span>
+                        <span className="ep-copy">
+                          <strong>{episode.title}</strong>
+                          <span>{episode.airDate || ""}</span>
+                        </span>
+                        <span className="ep-runtime">{episode.runtime}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          ))}
         </section>
       )}
 

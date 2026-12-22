@@ -293,4 +293,116 @@ export function nextTitleId(currentId) {
   return order[(index + 1) % order.length];
 }
 
-export default { loadCatalog, searchCatalog, getTitle, getTitles, titlesByIds, imageFor, formatRuntime, nextTitleId };
+/** Fetch movie details including credits (cast/crew). */
+export async function getMovieDetails(movieId) {
+  if (!API_KEY) return null;
+  const tmdbId = movieId.replace("tmdb-movie-", "");
+  try {
+    const data = await fetchTmdb(`/movie/${tmdbId}`);
+    const credits = await fetchTmdb(`/movie/${tmdbId}/credits`);
+    const director = credits.crew?.find((c) => c.job === "Director");
+    const writer = credits.crew?.find(
+      (c) => c.job === "Writer" || c.job === "Screenwriter" || c.job === "Creator",
+    );
+    const cast = (credits.cast || [])
+      .slice(0, 8)
+      .map((c) => ({ ...c, character: c.character || "" }));
+
+    return {
+      ...data,
+      director,
+      writer,
+      cast,
+    };
+  } catch (err) {
+    console.error(`[catalog] Failed to fetch movie details ${movieId}:`, err.message);
+    return null;
+  }
+}
+
+/** Fetch TV show details including seasons and cast/crew. */
+export async function getTvDetails(tvId) {
+  if (!API_KEY) return null;
+  const tmdbId = tvId.replace("tmdb-tv-", "");
+  try {
+    const data = await fetchTmdb(`/tv/${tmdbId}`);
+    const credits = await fetchTmdb(`/tv/${tmdbId}/credits`);
+    const director = credits.crew?.find((c) => c.job === "Creator");
+    const writer = credits.crew?.find(
+      (c) => c.job === "Writer" || c.job === "Screenwriter",
+    );
+    const cast = (credits.cast || [])
+      .slice(0, 8)
+      .map((c) => ({ ...c, character: c.character || "" }));
+
+    const seasonsResp = await fetchTmdb(`/tv/${tvId}/seasons`);
+    const seasons = (seasonsResp.seasons || [])
+      .map((s) => ({
+        id: s.id,
+        seasonNumber: s.seasonNumber,
+        episodeCount: s.episodeCount,
+        posterPath: s.poster_path,
+      }))
+      .sort((a, b) => a.seasonNumber - b.seasonNumber);
+
+    return {
+      ...data,
+      director,
+      writer,
+      cast,
+      seasons,
+    };
+  } catch (err) {
+    console.error(`[catalog] Failed to fetch TV details ${tvId}:`, err.message);
+    return null;
+  }
+}
+
+/** Fetch episode details for a TV show season. */
+export async function getSeasonEpisodes(tvId, seasonNumber) {
+  if (!API_KEY) return [];
+  const tmdbId = tvId.replace("tmdb-tv-", "");
+  try {
+    const data = await fetchTmdb(`/tv/${tmdbId}/season/${seasonNumber}`);
+    return (data.episodes || [])
+      .map((e) => ({
+        id: `tmdb-tv-${tvId}-episode-${e.id}`,
+        season: e.season,
+        episode: e.episode,
+        title: e.name,
+        overview: e.overview,
+        runtime: formatRuntime(e.runtime || 0),
+        airDate: e.air_date,
+        stillPath: e.still_path ? `${IMAGE_BASE}/w300${e.still_path}` : "",
+      }))
+      .sort((a, b) => a.episode - b.episode);
+  } catch (err) {
+    console.error(`[catalog] Failed to fetch season ${seasonNumber} episodes for TV ${tvId}:`, err.message);
+    return [];
+  }
+}
+
+/** Fetch all episodes for a TV show, grouped by season. */
+export async function getAllSeasonEpisodes(tvId) {
+  if (!API_KEY) return [];
+  const tmdbId = tvId.replace("tmdb-tv-", "");
+  try {
+    const data = await fetchTmdb(`/tv/${tmdbId}/aggregate_credits`);
+    const seasonMap = {};
+
+    // Fetch each season's episodes
+    for (const season of (data.seasons || []).sort((a, b) => a.seasonNumber - b.seasonNumber)) {
+      const eps = await getSeasonEpisodes(tvId, season.seasonNumber);
+      if (eps.length > 0) {
+        seasonMap[season.seasonNumber] = eps;
+      }
+    }
+
+    return seasonMap;
+  } catch (err) {
+    console.error(`[catalog] Failed to fetch all season episodes for TV ${tvId}:`, err.message);
+    return {};
+  }
+}
+
+export default { loadCatalog, searchCatalog, getTitle, getTitles, titlesByIds, imageFor, formatRuntime, nextTitleId, getMovieDetails, getTvDetails, getSeasonEpisodes, getAllSeasonEpisodes };

@@ -854,6 +854,8 @@ img { max-width: 100%; }
 .details-hero { height: min(680px, 72vh); }
 .details-copy { bottom: 48px; }
 .details-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; }
+.details-actions .btn-primary,
+.details-actions .btn-secondary { flex: 1 1 0; min-width: 0; max-width: 220px; }
 .details-actions .btn-primary { margin-top: 0; }
 
 .episode-block { padding: 8px 48px 10px; }
@@ -1152,7 +1154,8 @@ img { max-width: 100%; }
   .hero-copy, .page-head, .result-count, .settings-card, .episode-block, .library-list, .poster-grid { left: 20px; right: 20px; }
   .hero-copy { left: 20px; right: 20px; bottom: 48px; }
   .hero-title { font-size: 32px; }
-  .hero-copy .btn-primary { font-size: 13px; padding: 0 16px; height: 38px; }
+  .hero-copy .btn-primary,
+  .hero-copy .btn-secondary { font-size: 13px; padding: 0 16px; height: 38px; }
   .row-head h2 { font-size: 18px; }
   .row, .page-head, .result-count, .empty-panel, .settings-card, .episode-block, .poster-grid,
   .library-list h2, .library-page .continue-row {
@@ -1174,7 +1177,8 @@ img { max-width: 100%; }
 
   /* Center details-actions buttons on mobile like carousel on home */
   .details-actions { justify-content: center; }
-  .details-actions .btn-primary, .details-actions .btn-secondary { width: 48%; max-width: 180px; }
+  .details-actions .btn-primary,
+  .details-actions .btn-secondary { max-width: 180px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
