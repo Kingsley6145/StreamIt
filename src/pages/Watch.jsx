@@ -295,7 +295,7 @@ export default function Watch() {
         <div className="watch-loading">Loading video...</div>
       )}
       <div className="watch-scrim" />
-      {usingFallback && !errored && (
+      {false && (
         <div className="watch-fallback-notice">
           <p>Showing preview video (TMDB has no playable video for this title)</p>
         </div>
