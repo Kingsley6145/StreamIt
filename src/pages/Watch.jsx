@@ -119,6 +119,22 @@ export default function Watch() {
     if (video) video.volume = muted ? 0 : volume;
   }, [volume, muted]);
 
+  // --- exit fullscreen when native back / popstate fires on mobile ---
+  useEffect(() => {
+    const onPopState = () => {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        try {
+          if (document.exitFullscreen) document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        } catch {
+          /* ignore */
+        }
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
   // --- close volume popup when clicking outside ---
   useEffect(() => {
     if (!showVolumePopup) return undefined;
@@ -190,33 +206,17 @@ export default function Watch() {
   function toggle() {
     const video = videoRef.current;
     if (!video) return;
+    // On mobile, entering fullscreen in landscape automatically when starting playback
+    if (video.paused && isMobileDevice()) {
+      enterFullscreenLandscape();
+    }
     if (video.paused) {
-      // On mobile in portrait, enter fullscreen on play so the video
-      // fills the screen in portrait. Must run inside a user gesture.
-      if (isMobilePortrait() && !document.fullscreenElement) {
-        nodeFullscreen().then(() => {
-          video.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
-        });
-        return;
-      }
       video.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
     } else {
       video.pause();
       setPlaying(false);
       setUi(true);
     }
-  }
-
-  function isMobilePortrait() {
-    if (typeof window === "undefined" || !window.matchMedia) return false;
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) return false;
-    return window.matchMedia("(orientation: portrait)").matches;
-  }
-
-  function nodeFullscreen() {
-    const node = document.querySelector(".watch");
-    if (!node || !node.requestFullscreen) return Promise.resolve(false);
-    return node.requestFullscreen().then(() => true).catch(() => false);
   }
 
   function toggleVolume() {
@@ -227,16 +227,68 @@ export default function Watch() {
     }
   }
 
-  async function toggleFullscreen() {
-    if (document.fullscreenElement) {
-      try {
-        await document.exitFullscreen();
-      } catch {
-        /* fullscreen can be denied; controls still work */
+  function isMobileDevice() {
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+      (navigator.maxTouchPoints > 1 && window.matchMedia("(pointer: coarse)").matches);
+  }
+
+  async function enterFullscreenLandscape() {
+    const node = document.querySelector(".watch");
+    if (!node) return false;
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        // already fullscreen; just try to lock landscape
+        await lockLandscape();
+        return true;
       }
-      return;
+      const request = node.requestFullscreen || node.webkitRequestFullscreen;
+      if (!request) return false;
+      await request.call(node);
+      await lockLandscape();
+      return true;
+    } catch {
+      return false;
     }
-    await nodeFullscreen();
+  }
+
+  async function lockLandscape() {
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock("landscape");
+      }
+    } catch {
+      /* orientation lock not supported or denied; ignore */
+    }
+  }
+
+  async function toggleFullscreen() {
+    const node = document.querySelector(".watch");
+    if (!node) return;
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } else {
+        const request = node.requestFullscreen || node.webkitRequestFullscreen;
+        if (request) await request.call(node);
+        await lockLandscape();
+      }
+    } catch {
+      /* fullscreen can be denied; controls still work */
+    }
+  }
+
+  // Exit fullscreen when leaving the page / pressing back
+  async function goBack() {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      try {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } catch {
+        /* ignore */
+      }
+    }
+    navigate(-1);
   }
 
   function onLoaded() {
@@ -359,7 +411,7 @@ export default function Watch() {
         </div>
       )}
       <header className="watch-top">
-        <button type="button" className="icon-btn" onClick={() => navigate(-1)} aria-label="Back">
+        <button type="button" className="icon-btn" onClick={goBack} aria-label="Back">
           <IconBack />
         </button>
         <div>
