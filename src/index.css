@@ -915,7 +915,8 @@ img { max-width: 100%; }
   position: relative;
   min-height: 100vh;
   background: black;
-  overflow: hidden;
+  /* allow the upward volume popup to render above the control bar */
+  overflow: visible;
   cursor: none;
 }
 .watch.show-ui { cursor: default; }
@@ -1014,12 +1015,14 @@ img { max-width: 100%; }
 .volume { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .volume input { width: 90px; accent-color: white; }
 
-/* Volume popup that appears upwards from the icon button */
+/* Volume popup faces upward: appears above (above the) the icon button */
 .volume-popup-wrap { position: relative; }
 .volume-popup {
   position: absolute;
   right: 0;
   bottom: calc(100% + 8px);
+  left: auto;
+  top: auto;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1028,6 +1031,13 @@ img { max-width: 100%; }
   background: rgba(20, 20, 20, 0.92);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(6px);
+  /* slide up from the button */
+  transform-origin: bottom center;
+  animation: volume-popup-in 0.15s ease-out;
+}
+@keyframes volume-popup-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .volume-popup input {
   width: 90px;
