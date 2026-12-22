@@ -323,11 +323,6 @@ export default function Watch() {
         </button>
         <div>
           <h1>{item.title}</h1>
-          {episode && (
-            <p>
-              S{episode.season} E{episode.episode} · {episode.title}
-            </p>
-          )}
         </div>
       </header>
       <button type="button" className={`watch-center${playing ? " hidden" : ""}`} onClick={toggle} aria-label={playing ? "Pause" : "Play"}>
