@@ -1006,6 +1006,27 @@ img { max-width: 100%; }
 }
 .volume { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .volume input { width: 90px; accent-color: white; }
+
+/* Volume popup that appears upwards from the icon button */
+.volume-popup-wrap { position: relative; }
+.volume-popup {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(20, 20, 20, 0.92);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+}
+.volume-popup input {
+  width: 90px;
+  accent-color: white;
+  cursor: pointer;
+}
 .watch-error, .watch.missing {
   position: absolute;
   inset: 0;

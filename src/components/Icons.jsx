@@ -177,6 +177,47 @@ export function IconHamburger() {
   );
 }
 
+export function IconVolume({ muted = false }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M11.2 4.4 8.1 6.6H4.6a.6.6 0 0 0-.6.6v5.6a.6.6 0 0 0 .6.6h3.5l3.1 2.2a.6.6 0 0 0 .9-.5V4.9a.6.6 0 0 0-.9 0z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {muted ? (
+        <path
+          d="M14 9.4l5 5m0-5-5 5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+      ) : (
+        <>
+          <path
+            d="M15 9.2a4 4 0 0 1 0 5.6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+          <path
+            d="M17.2 7a7 7 0 0 1 0 10"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+    </svg>
+  );
+}
+
 export function IconChevron({ direction = "right" }) {
   const rotate = direction === "left" ? 180 : 0;
   return (

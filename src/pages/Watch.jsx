@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAppState } from "../context/AppState";
 import { formatRuntime, imageFor, nextTitleId } from "../data/catalog";
 import { getItemVideoUrl } from "../utils/tmdbVideo";
-import { IconBack, IconExpand, IconPlay } from "../components/Icons";
+import { IconBack, IconExpand, IconPlay, IconVolume } from "../components/Icons";
 
 function clock(seconds) {
   if (!Number.isFinite(seconds)) return "0:00";
@@ -65,6 +65,7 @@ export default function Watch() {
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
   const [ui, setUi] = useState(true);
+  const [showVolumePopup, setShowVolumePopup] = useState(false);
   const [errored, setErrored] = useState(false);
   const [videoSrc, setVideoSrc] = useState("");
   const [usingFallback, setUsingFallback] = useState(false);
@@ -117,6 +118,17 @@ export default function Watch() {
     const video = videoRef.current;
     if (video) video.volume = muted ? 0 : volume;
   }, [volume, muted]);
+
+  // --- close volume popup when clicking outside ---
+  useEffect(() => {
+    if (!showVolumePopup) return undefined;
+    const onDocClick = (event) => {
+      const wrap = document.querySelector(".volume-popup-wrap");
+      if (wrap && !wrap.contains(event.target)) setShowVolumePopup(false);
+    };
+    document.addEventListener("pointerdown", onDocClick);
+    return () => document.removeEventListener("pointerdown", onDocClick);
+  }, [showVolumePopup]);
 
   // --- fetch video source, guard against embed-page URLs from TMDB ---
   // TMDB /videos returns YouTube/Vimeo trailer embed-page URLs,
@@ -184,6 +196,14 @@ export default function Watch() {
       video.pause();
       setPlaying(false);
       setUi(true);
+    }
+  }
+
+  function toggleVolume() {
+    if (!showVolumePopup) {
+      setShowVolumePopup(true);
+    } else {
+      setMuted((value) => !value);
     }
   }
 
@@ -344,23 +364,32 @@ export default function Watch() {
           <span className="time">
             {clock(current)} / {clock(duration)}
           </span>
-          <label className="volume">
-            <button type="button" className="text-btn" onClick={() => setMuted((value) => !value)}>
-              {muted || volume === 0 ? "Muted" : "Vol"}
+          <div className="volume-popup-wrap">
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={toggleVolume}
+              aria-label={muted ? "Unmute" : "Mute"}
+            >
+              <IconVolume muted={muted || volume === 0} />
             </button>
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.05"
-              value={muted ? 0 : volume}
-              aria-label="Volume"
-              onChange={(event) => {
-                setVolume(Number(event.target.value));
-                setMuted(false);
-              }}
-            />
-          </label>
+            {showVolumePopup && (
+              <div className="volume-popup" role="dialog" aria-label="Volume">
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value={muted ? 0 : volume}
+                  aria-label="Volume"
+                  onChange={(event) => {
+                    setVolume(Number(event.target.value));
+                    setMuted(false);
+                  }}
+                />
+              </div>
+            )}
+          </div>
           <button type="button" className="text-btn" onClick={cycleQuality}>
             {quality}
           </button>
