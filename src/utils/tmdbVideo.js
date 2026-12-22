@@ -35,10 +35,10 @@ export async function fetchKinoCheckVideos(tmdbId, language = "en") {
 }
 
 /**
- * Get the best video for playback (prefer trailers, then teasers)
- * Returns the best YouTube embed URL or null
+ * Get video URLs for a movie/TV show from TMDB
+ * Returns array of video objects with YouTube keys
  */
-export function getBestPlaybackVideo(videos) {
+export async function fetchTMDBVideos(tmdbId, type = "movie") {
   if (!API_KEY) {
     console.warn("TMDB API key not configured");
     return [];
