@@ -133,21 +133,37 @@ export default function Details() {
         <div className="hero-scrim" />
         <div className="hero-copy details-copy">
           <h1 className="hero-title">{item.title}</h1>
+          <p className="details-genre-mobile">
+            {details?.genres?.map((g) => g.name).join(", ")}
+          </p>
+          <p className="details-genre-desktop">
+            {details?.genres?.map((g) => g.name).join(", ")}
+          </p>
+          <p className="details-meta-desktop">
+            <span>{details?.release_date || details?.first_air_date || ""}</span>
+            {Number.isFinite(Number(item.rating)) && (
+              <span className="imdb-lockup"><span className="imdb-mark">IMDb</span><span>{Number(item.rating).toFixed(1)}</span></span>
+            )}
+            <span className="details-runtime-desktop">{item.runtime}</span>
+          </p>
           <p className="hero-overview">{item.overview}</p>
+
+          <div className="details-actions">
+            <button type="button" className="btn-primary" onClick={() => navigate(`/watch/${item.id}`)}>
+              {user && canResume ? "Resume" : "Play"}
+            </button>
+            {user && (
+              <button type="button" className={`btn-secondary${saved ? " saved" : ""}`} onClick={() => toggleWatchlist(item.id)}>
+                {saved ? "In My List" : "Add to My List"}
+              </button>
+            )}
+          </div>
 
           {details && (
             <div className="details-info">
               <p className="details-info-row">
                 <span className="details-info-label">Country:</span>{" "}
                 {countryNames(details.origin_country || []).join(", ")}
-              </p>
-              <p className="details-info-row">
-                <span className="details-info-label">Genre:</span>{" "}
-                {details.genres?.map((g) => g.name).join(", ")}
-              </p>
-              <p className="details-info-row">
-                <span className="details-info-label">Released:</span>{" "}
-                {details.release_date || details.first_air_date || ""}
               </p>
               <p className="details-info-row">
                 <span className="details-info-label">Production:</span>{" "}
@@ -165,17 +181,12 @@ export default function Details() {
               </p>
             </div>
           )}
-
-          <div className="details-actions">
-            <button type="button" className="btn-primary" onClick={() => navigate(`/watch/${item.id}`)}>
-              {user && canResume ? "Resume" : "Play"}
-            </button>
-            {user && (
-              <button type="button" className={`btn-secondary${saved ? " saved" : ""}`} onClick={() => toggleWatchlist(item.id)}>
-                {saved ? "In My List" : "Add to My List"}
-              </button>
+          <p className="details-rating-mobile">
+            {details?.release_date || details?.first_air_date || item.year}{" "}
+            {Number.isFinite(Number(item.rating)) && (
+              <span className="imdb-lockup"><span className="imdb-mark">IMDb</span><span>{Number(item.rating).toFixed(1)}</span></span>
             )}
-          </div>
+          </p>
         </div>
       </section>
 
