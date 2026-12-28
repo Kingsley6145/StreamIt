@@ -858,6 +858,10 @@ img { max-width: 100%; }
 .details-actions .btn-secondary { flex: 1 1 0; min-width: 0; max-width: 220px; }
 .details-actions .btn-primary { margin-top: 0; }
 
+.details-info { margin-top: 20px; font-size: 14px; color: #e8e8e8; line-height: 1.6; }
+.details-info-row { margin: 4px 0; }
+.details-info-label { color: #bdbdbd; font-weight: 600; }
+
 .episode-block { padding: 8px 48px 10px; }
 .episode-block h2 { font-size: 20px; margin-bottom: 10px; }
 .episode-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }

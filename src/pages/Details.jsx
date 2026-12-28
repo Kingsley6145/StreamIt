@@ -1,10 +1,63 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import BadgeRow, { MetaLine } from "../components/BadgeRow";
 import MediaRow from "../components/MediaRow";
 import { useAuth } from "../context/AuthContext";
 import { useAppState } from "../context/AppState";
 import { backdropFor, getMovieDetails, getTvDetails, getAllSeasonEpisodes } from "../data/catalog";
+
+const COUNTRY_NAMES = {
+  US: "United States of America",
+  GB: "United Kingdom",
+  CA: "Canada",
+  AU: "Australia",
+  DE: "Germany",
+  FR: "France",
+  IT: "Italy",
+  ES: "Spain",
+  JP: "Japan",
+  KR: "South Korea",
+  IN: "India",
+  BR: "Brazil",
+  MX: "Mexico",
+  NL: "Netherlands",
+  SE: "Sweden",
+  NO: "Norway",
+  DK: "Denmark",
+  FI: "Finland",
+  CH: "Switzerland",
+  AT: "Austria",
+  BE: "Belgium",
+  PT: "Portugal",
+  IE: "Ireland",
+  NZ: "New Zealand",
+  ZA: "South Africa",
+  SG: "Singapore",
+  CN: "China",
+  TW: "Taiwan",
+  HK: "Hong Kong",
+  IL: "Israel",
+  AE: "United Arab Emirates",
+  SA: "Saudi Arabia",
+  TR: "Turkey",
+  RU: "Russia",
+  AR: "Argentina",
+  CL: "Chile",
+  CO: "Colombia",
+  PE: "Peru",
+  ID: "Indonesia",
+  TH: "Thailand",
+  PH: "Philippines",
+  MY: "Malaysia",
+  VN: "Vietnam",
+  EG: "Egypt",
+  NG: "Nigeria",
+  KE: "Kenya",
+  GH: "Ghana",
+};
+
+function countryNames(codes) {
+  return codes.map((code) => COUNTRY_NAMES[code] || code).filter(Boolean);
+}
 
 export default function Details() {
   const { id } = useParams();
@@ -44,7 +97,7 @@ export default function Details() {
 
   const saved = watchlist.includes(item.id);
   const progress = playback[item.id]?.progress ?? 0;
-  const canResume = progress > 0.02 && progress < 0.97;
+  const canResume = progress > 0.005 && progress < 0.97;
   const related = titles.filter(
     (candidate) => candidate.id !== item.id && (candidate.type === item.type || candidate.genres.some((genre) => item.genres.includes(genre))),
   );
@@ -80,33 +133,36 @@ export default function Details() {
         <div className="hero-scrim" />
         <div className="hero-copy details-copy">
           <h1 className="hero-title">{item.title}</h1>
-          <MetaLine item={item} />
-          <BadgeRow item={item} />
           <p className="hero-overview">{item.overview}</p>
 
-          {/* Director / Writer / Cast */}
           {details && (
-            <div className="details-meta">
-              {details.director && (
-                <div className="meta-row">
-                  <span className="meta-label">Director</span>
-                  <span className="meta-value">{details.director.name}</span>
-                </div>
-              )}
-              {details.writer && (
-                <div className="meta-row">
-                  <span className="meta-label">Writer</span>
-                  <span className="meta-value">{details.writer.name}</span>
-                </div>
-              )}
-              {details.cast && details.cast.length > 0 && (
-                <div className="meta-row">
-                  <span className="meta-label">Cast</span>
-                  <span className="meta-value">
-                    {details.cast.map((c) => c.name).join(", ")}
-                  </span>
-                </div>
-              )}
+            <div className="details-info">
+              <p className="details-info-row">
+                <span className="details-info-label">Country:</span>{" "}
+                {countryNames(details.origin_country || []).join(", ")}
+              </p>
+              <p className="details-info-row">
+                <span className="details-info-label">Genre:</span>{" "}
+                {details.genres?.map((g) => g.name).join(", ")}
+              </p>
+              <p className="details-info-row">
+                <span className="details-info-label">Released:</span>{" "}
+                {details.release_date || details.first_air_date || ""}
+              </p>
+              <p className="details-info-row">
+                <span className="details-info-label">Production:</span>{" "}
+                {(details.production_companies || [])
+                  .map((c) => c.name)
+                  .filter(Boolean)
+                  .join(", ")}
+              </p>
+              <p className="details-info-row">
+                <span className="details-info-label">Casts:</span>{" "}
+                {(details.cast || [])
+                  .slice(0, 7)
+                  .map((c) => c.name)
+                  .join(", ")}
+              </p>
             </div>
           )}
 

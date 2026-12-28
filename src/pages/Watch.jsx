@@ -83,7 +83,8 @@ export default function Watch() {
       ? { season: episode.season, episode: episode.episode, episodeTitle: episode.title }
       : {};
     const existing = playback?.[item.id] ?? {};
-    if (existing.season !== wanted.season || existing.episode !== wanted.episode) {
+    const isFirstPlay = Object.keys(existing).length === 0;
+    if (isFirstPlay || existing.season !== wanted.season || existing.episode !== wanted.episode) {
       markWatched(item.id, wanted);
     }
   }, [item, episode, markWatched]);
