@@ -857,6 +857,19 @@ img { max-width: 100%; }
 .details-actions .btn-primary,
 .details-actions .btn-secondary { flex: 1 1 0; min-width: 0; max-width: 220px; }
 .details-genre-mobile { display: none; }
+.details-original-title {
+  margin: 2px 0 10px;
+  font-size: 15px;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  color: #d7d7d7;
+}
+.details-original-lang {
+  font-style: normal;
+  font-weight: 600;
+  color: #b3b3b3;
+  margin-left: 4px;
+}
 .details-genre-desktop { color: #b3b3b3; font-size: 14px; text-align: left; margin: 6px 0 10px; }
 .details-meta-desktop { color: #b3b3b3; font-size: 14px; text-align: left; margin: 6px 0 10px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .details-meta-desktop .imdb-lockup { margin: 0; }

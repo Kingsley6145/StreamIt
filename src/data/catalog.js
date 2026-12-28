@@ -335,12 +335,11 @@ export async function getTvDetails(tvId) {
       .slice(0, 8)
       .map((c) => ({ ...c, character: c.character || "" }));
 
-    const seasonsResp = await fetchTmdb(`/tv/${tvId}/seasons`);
-    const seasons = (seasonsResp.seasons || [])
+    const seasons = (data.seasons || [])
       .map((s) => ({
         id: s.id,
         seasonNumber: s.seasonNumber,
-        episodeCount: s.episodeCount,
+        episodeCount: s.episode_count,
         posterPath: s.poster_path,
       }))
       .sort((a, b) => a.seasonNumber - b.seasonNumber);

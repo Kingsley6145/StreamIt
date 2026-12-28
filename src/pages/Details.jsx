@@ -59,12 +59,29 @@ function countryNames(codes) {
   return codes.map((code) => COUNTRY_NAMES[code] || code).filter(Boolean);
 }
 
+const LANGUAGE_NAMES = {
+  en: "English", es: "Spanish", fr: "French", de: "German", it: "Italian",
+  ja: "Japanese", ko: "Korean", zh: "Chinese", pt: "Portuguese", ru: "Russian",
+  ar: "Arabic", hi: "Hindi", tr: "Turkish", nl: "Dutch", sv: "Swedish",
+  no: "Norwegian", da: "Danish", fi: "Finnish", pl: "Polish", id: "Indonesian",
+  th: "Thai", vi: "Vietnamese", ms: "Malay", tl: "Filipino", he: "Hebrew",
+  el: "Greek", cs: "Czech", hu: "Hungarian", ro: "Romanian", uk: "Ukrainian",
+};
+
+function languageName(code) {
+  return LANGUAGE_NAMES[code] || code.toUpperCase();
+}
+
 export default function Details() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { getTitle, titles, watchlist, toggleWatchlist, playback, catalogLoading } = useAppState();
   const item = getTitle(id);
+
+  const [details, setDetails] = useState(null);
+  const [seasonEpisodes, setSeasonEpisodes] = useState(null);
+  const [expandedSeason, setExpandedSeason] = useState(null);
 
   useEffect(() => {
     document.title = item ? `${item.title} · StreamIt` : catalogLoading ? "StreamIt" : "Not found · StreamIt";
@@ -102,9 +119,8 @@ export default function Details() {
     (candidate) => candidate.id !== item.id && (candidate.type === item.type || candidate.genres.some((genre) => item.genres.includes(genre))),
   );
 
-  const [details, setDetails] = useState(null);
-  const [seasonEpisodes, setSeasonEpisodes] = useState(null);
-  const [expandedSeason, setExpandedSeason] = useState(null);
+  const originalTitle = details?.original_title ?? details?.original_name ?? null;
+  const originalLanguage = details?.original_language ?? null;
 
   useEffect(() => {
     ;(async () => {
@@ -133,6 +149,14 @@ export default function Details() {
         <div className="hero-scrim" />
         <div className="hero-copy details-copy">
           <h1 className="hero-title">{item.title}</h1>
+          {originalTitle && originalTitle !== item.title && (
+            <p className="details-original-title">
+              {originalTitle}
+              {originalLanguage && (
+                <span className="details-original-lang">· {languageName(originalLanguage)}</span>
+              )}
+            </p>
+          )}
           <p className="details-genre-mobile">
             {details?.genres?.map((g) => g.name).join(", ")}
           </p>
