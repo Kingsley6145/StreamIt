@@ -443,7 +443,7 @@ img { max-width: 100%; }
   z-index: 2;
   left: 52px;
   right: 120px;
-  bottom: 72px;
+  bottom: 64px;
   max-width: 680px;
 }
 
@@ -452,7 +452,7 @@ img { max-width: 100%; }
   font-family: "Inter Tight", Inter, sans-serif;
   font-weight: 800;
   font-size: clamp(46px, 5.5vw, 78px);
-  line-height: 0.92;
+  line-height: 0.88;
   letter-spacing: -0.035em;
   text-transform: uppercase;
   max-width: 10.5em;
@@ -851,14 +851,14 @@ img { max-width: 100%; }
 .library-page .row { padding-left: 0; }
 .library-page .continue-row { padding-left: 48px; }
 
-.details-hero { height: min(680px, 72vh); }
-.details-copy { bottom: 48px; }
-.details-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; }
+.details-hero { height: min(740px, calc(100vh - 188px)); min-height: 520px; }
+.details-copy { bottom: 72px; }
+.details-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
 .details-actions .btn-primary,
 .details-actions .btn-secondary { flex: 1 1 0; min-width: 0; max-width: 220px; }
 .details-genre-mobile { display: none; }
 .details-original-title {
-  margin: 2px 0 10px;
+  margin: 2px 0 6px;
   font-size: 15px;
   font-style: italic;
   letter-spacing: 0.02em;
@@ -877,7 +877,7 @@ img { max-width: 100%; }
 .details-rating-mobile { display: none; }
 .details-actions .btn-primary { margin-top: 0; }
 
-.details-info { margin-top: 20px; font-size: 14px; color: #e8e8e8; line-height: 1.6; }
+.details-info { margin-top: 16px; font-size: 14px; color: #e8e8e8; line-height: 1.6; }
 .details-info-row { margin: 4px 0; }
 .details-info-label { color: #bdbdbd; font-weight: 600; }
 
@@ -896,6 +896,49 @@ img { max-width: 100%; }
   border-radius: 12px;
   padding: 12px 14px;
 }
+.trailer-block { margin: 4px 48px 4px; }
+.trailer-block > h2 { font-size: 20px; margin: 0 0 10px; }
+.trailer-frame {
+  max-width: 312px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #17191d;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.trailer-frame .trailer-container {
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+.trailer-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.trailer-expand-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: rgba(0,0,0,0.6);
+  color: white;
+  border-radius: 50%;
+  font-size: 16px;
+  cursor: pointer;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.trailer-actions { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+.trailer-actions .btn-primary { display: inline-flex; align-items: center; gap: 8px; }
+
+@media (max-width: 860px) {
+  .trailer-block { margin: 16px 24px 4px; }
+  .trailer-block > h2 { font-size: 18px; margin: 0 0 8px; }
+  .trailer-frame {
+    max-width: 100%;
+    margin: 0;
+  }
+}
+
 .episode-list button:hover { background: #1d1d21; }
 .ep-index { color: #d5d5d5; font-weight: 700; }
 .ep-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -1154,7 +1197,7 @@ img { max-width: 100%; }
   .menu-btn { display: none; }
   .sidebar-overlay { display: none; }
   .sidebar-mobile { display: none; }
-  .details-copy { bottom: 20px; }
+  .details-copy { bottom: 72px; }
 }
 
 @media (max-width: 860px) {
@@ -1174,8 +1217,8 @@ img { max-width: 100%; }
   .sidebar-desktop .side-nav { flex-direction: row; width: 100%; justify-content: space-around; padding: 0; flex: none; }
   .shell-main:not(.home) { padding-top: 20px; }
   .shell-main { margin-left: 0; padding-bottom: 72px; }
-  .hero, .details-hero { min-height: 460px; height: 78vh; }
-  .hero-copy, .page-head, .result-count, .settings-card, .episode-block, .library-list, .poster-grid { left: 20px; right: 20px; }
+  .hero, .details-hero { min-height: 520px; height: min(740px, calc(100vh - 188px)); }
+  .hero-copy, .page-head, .result-count, .settings-card, .episode-block, .trailer-block, .library-list, .poster-grid { left: 20px; right: 20px; }
 
   .hero-title { font-size: 32px; }
   .hero-copy .btn-primary,

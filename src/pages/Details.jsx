@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import MediaRow from "../components/MediaRow";
+import { IconExpand, IconPlay } from "../components/Icons";
 import { useAuth } from "../context/AuthContext";
 import { useAppState } from "../context/AppState";
 import { backdropFor, getMovieDetails, getTvDetails, getAllSeasonEpisodes } from "../data/catalog";
+import { getTrailerForItem } from "../utils/tmdbVideo";
 
 const COUNTRY_NAMES = {
   US: "United States of America",
@@ -81,12 +83,47 @@ export default function Details() {
 
   const [details, setDetails] = useState(null);
   const [seasonEpisodes, setSeasonEpisodes] = useState(null);
+  const [trailer, setTrailer] = useState(null);
+  const [trailerLoading, setTrailerLoading] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [expandedSeason, setExpandedSeason] = useState(null);
 
   useEffect(() => {
     document.title = item ? `${item.title} · StreamIt` : catalogLoading ? "StreamIt" : "Not found · StreamIt";
     window.scrollTo(0, 0);
   }, [item, catalogLoading]);
+
+  useEffect(() => {
+    ;(async () => {
+      if (!item) return;
+      const d = item.type === "Movie" ? await getMovieDetails(item.id) : await getTvDetails(item.id);
+      setDetails(d);
+      if (item.type === "Series" && d) {
+        const se = await getAllSeasonEpisodes(item.id);
+        setSeasonEpisodes(se);
+      }
+    })();
+  }, [item]);
+
+  useEffect(() => {
+    if (!item) return undefined;
+    setTrailer(null);
+    setTrailerLoading(true);
+    let cancelled = false;
+    getTrailerForItem(item.id)
+      .then((url) => {
+        if (!cancelled) setTrailer(url);
+      })
+      .catch(() => {
+        if (!cancelled) setTrailer(null);
+      })
+      .finally(() => {
+        if (!cancelled) setTrailerLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [item]);
 
   if (catalogLoading) {
     return (
@@ -121,17 +158,6 @@ export default function Details() {
 
   const originalTitle = details?.original_title ?? details?.original_name ?? null;
   const originalLanguage = details?.original_language ?? null;
-
-  useEffect(() => {
-    ;(async () => {
-      const d = item.type === "Movie" ? await getMovieDetails(item.id) : await getTvDetails(item.id);
-      setDetails(d);
-      if (item.type === "Series" && d) {
-        const se = await getAllSeasonEpisodes(item.id);
-        setSeasonEpisodes(se);
-      }
-    })();
-  }, [item]);
 
   return (
     <div className="details">
@@ -251,6 +277,27 @@ export default function Details() {
           ))}
         </section>
       )}
+
+      <section className="trailer-block">
+        <h2>Trailer</h2>
+        {trailerLoading ? (
+          <p className="muted">Loading trailer…</p>
+        ) : trailer ? (
+          <div className="trailer-frame">
+            <div className="trailer-container">
+              <iframe
+                key={trailer}
+                src={trailer}
+                title={`${item.title} trailer`}
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+          </div>
+        ) : (
+          <p className="muted">No trailer is available for this title.</p>
+        )}
+      </section>
 
       <MediaRow title="More Like This" suffix={item.type} items={related.slice(0, 12)} />
     </div>

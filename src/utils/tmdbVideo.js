@@ -105,6 +105,21 @@ export function getYouTubeWatchUrl(key) {
 }
 
 /**
+ * Get the best trailer/teaser for a TMDB movie or show.
+ * Returns a YouTube embed URL, or null when nothing playable is available.
+ */
+export async function getTrailerForItem(itemId) {
+  const tmdbId = extractTMDBId(itemId);
+  if (!tmdbId) return null;
+
+  const videos = await fetchTMDBVideos(tmdbId, extractTMDBType(itemId));
+  const bestVideo = getBestPlaybackVideo(videos);
+  if (!bestVideo) return null;
+
+  return getYouTubeEmbedUrl(bestVideo.key);
+}
+
+/**
  * Extract TMDB ID from our item ID format (e.g., "tmdb-movie-123" -> 123)
  */
 export function extractTMDBId(itemId) {
