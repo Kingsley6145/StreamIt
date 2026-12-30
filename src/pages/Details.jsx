@@ -107,6 +107,7 @@ export default function Details() {
   const [trailer, setTrailer] = useState(null);
   const [trailerLoading, setTrailerLoading] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [trailerPopupOpen, setTrailerPopupOpen] = useState(false);
   const seasonCount = seasons.find((s) => s.seasonNumber === selectedSeason)?.episodeCount ?? 0;
 
   useEffect(() => {
@@ -354,21 +355,41 @@ export default function Details() {
           {trailerLoading ? (
             <p className="muted">Loading trailer…</p>
           ) : trailer ? (
-            <div className="trailer-frame">
-              <div className="trailer-container">
-                <iframe
-                  key={trailer}
-                  src={trailer}
-                  title={`${item.title} trailer`}
-                  allow="encrypted-media; picture-in-picture"
-                  allowFullScreen
-                  onError={() => {
-                    // YouTube iframe may fail due to ad blockers or network issues
-                    setTrailer(null);
-                  }}
-                />
+            <>
+              <div className="trailer-frame">
+                <div className="trailer-container">
+                  <iframe
+                    key={trailer}
+                    src={trailer}
+                    title={`${item.title} trailer`}
+                    allow="encrypted-media; picture-in-picture"
+                    allowFullScreen
+                    onError={() => {
+                      // YouTube iframe may fail due to ad blockers or network issues
+                      setTrailer(null);
+                    }}
+                  />
+                </div>
+                <button
+                  type="button"
+                  className="trailer-frame-overlay"
+                  onClick={() => setTrailerPopupOpen(true)}
+                  aria-label="Open trailer full screen"
+                >
+                  ▶
+                </button>
               </div>
-            </div>
+              {trailerPopupOpen && (
+                <div className="trailer-popup" role="dialog" aria-label={`${item.title} trailer`}>
+                  <button type="button" className="trailer-popup-close" onClick={() => setTrailerPopupOpen(false)} aria-label="Close trailer">
+                    ✕
+                  </button>
+                  <div className="trailer-popup-content">
+                    <iframe src={trailer} title={`${item.title} trailer`} allow="encrypted-media; picture-in-picture" allowFullScreen />
+                  </div>
+                </div>
+              )}
+            </>
           ) : (
             <p className="muted">No trailer is available for this title.</p>
           )}
