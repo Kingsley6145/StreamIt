@@ -28,7 +28,11 @@ export default function Home() {
 
   const featuredIds = movies.slice(0, 7).map((t) => t.id);
   const trendingMovieIds = movies.slice(0, 12).map((t) => t.id);
-  const trendingSeriesIds = series.slice(0, 10).map((t) => t.id);
+  const trendingSeriesIds = series
+  .slice()
+  .sort((a, b) => (b.rating || 0) - (a.rating || 0))
+  .slice(0, 20)
+  .map((t) => t.id);
   const documentaryIds = docs.slice(0, 8).map((t) => t.id);
   const mixedIds = [...movies, ...series, ...docs].sort(() => Math.random() - 0.5).map((t) => t.id);
 

@@ -19,7 +19,11 @@ let searchCache = {};
 
 function tmdbHeaders() {
   if (!API_KEY) return {};
-  return { "Authorization": `Bearer ${API_KEY}` };
+  // TMDB v4 access tokens start with "eyJ"; v3 keys are passed as api_key query param
+  if (API_KEY.startsWith("eyJ")) {
+    return { "Authorization": `Bearer ${API_KEY}` };
+  }
+  return {};
 }
 
 /** Normalize a TMDB movie result into our catalog shape. */
@@ -109,6 +113,25 @@ export function remainingLabel(totalMinutes, progress) {
   return `${formatRuntime(left)} left`;
 }
 
+/** Fetch movie/title logos from TMDB for transparent logo images. */
+export async function getMovieLogos(movieId) {
+  if (!API_KEY) return [];
+  const tmdbId = movieId.replace("tmdb-movie-", "");
+  try {
+    const data = await fetchTmdb(`/movie/${tmdbId}/images`, { include_image_language: "en,null" });
+    return (data.logos || [])
+      .map((l) => ({
+        url: l.file_path ? `${IMAGE_BASE}/w500${l.file_path}` : "",
+        width: l.width,
+        height: l.height,
+      }))
+      .filter((l) => l.url);
+  } catch (err) {
+    console.error(`[catalog] Failed to fetch movie logos ${movieId}:`, err.message);
+    return [];
+  }
+}
+
 /** Fetch a TMDB endpoint. */
 async function fetchTmdb(path, params = {}) {
   if (!API_KEY) throw new Error("TMDB API key not configured. Set VITE_TMDB_API_KEY in .env");
@@ -157,6 +180,15 @@ export async function loadCatalog() {
         console.error(`[catalog] Failed to load popular TV page ${page}:`, err.message);
       }
     }
+
+    // Preload movie logos so Details page shows them instantly (no flash)
+    const movieIds = Object.keys(titles).filter((id) => titles[id].type === "Movie");
+    await Promise.allSettled(
+      movieIds.map(async (id) => {
+        const logos = await getMovieLogos(id);
+        if (logos.length) titles[id].logo = logos[0].url;
+      }),
+    );
 
     loadedTitles = titles;
     titlesLoaded = true;

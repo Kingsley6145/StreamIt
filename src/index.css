@@ -904,6 +904,18 @@ img { max-width: 100%; }
 }
 .details .row { padding-left: 0; }
 .details-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 16px; }
+.hero .movie-logo img { width: auto; max-width: 100%; height: 96px; object-fit: contain; display: block; }
+.movie-logo { display: inline-block; margin: 0 0 10px 0; max-width: 680px; }
+@media (max-width: 860px) {
+  .hero .movie-logo { display: flex; width: 100%; justify-content: center; margin: 0 auto 10px auto; overflow: hidden; }
+  .hero .movie-logo img,
+  .movie-logo img { height: 64px; max-width: 90vw; object-fit: contain; }
+  .home .movie-logo { display: flex; justify-content: center; overflow: hidden; }
+  .home .movie-logo img { max-width: 90vw; }
+  .details .movie-logo { display: flex; width: 100%; justify-content: center; margin: 0 auto 10px auto; overflow: hidden; }
+  .details .movie-logo img { max-width: 90vw; height: 64px; }
+}
+.movie-logo img { width: auto; max-width: 100%; height: 96px; object-fit: contain; display: block; }
 .details-actions .btn-primary,
 .details-actions .btn-secondary { flex: 1 1 0; min-width: 0; max-width: 220px; }
 .details-genre-mobile { display: none; }
@@ -931,8 +943,8 @@ img { max-width: 100%; }
 .details-info-row { margin: 4px 0; }
 .details-info-label { color: #bdbdbd; font-weight: 600; }
 
-.details-cast { margin-top: 4px; padding-left: 0; padding-right: 0; }
-.details-cast-title { margin: 0 0 10px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+.details-cast { margin-top: 0; padding-left: 0; padding-right: 0; }
+.details-cast-title { margin: -48px 0 10px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
 .cast-scroll {
   display: flex;
   gap: 12px;
@@ -1133,6 +1145,7 @@ img { max-width: 100%; }
 @media (max-width: 860px) {
   .season-picker { margin-left: 0; }
   .season-count { display: none; }
+  .movie-logo { display: block; margin: 0 auto 10px auto; text-align: center; }
 }
 .episode-item { flex: 0 0 auto; width: 120px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
 .episode-card { width: 120px; height: 180px; background: #141416; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 8px; overflow: hidden; cursor: pointer; }

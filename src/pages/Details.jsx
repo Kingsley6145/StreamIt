@@ -4,7 +4,7 @@ import MediaRow from "../components/MediaRow";
 import { IconExpand, IconPlay } from "../components/Icons";
 import { useAuth } from "../context/AuthContext";
 import { useAppState } from "../context/AppState";
-import { backdropFor, getMovieDetails, getTvDetails, getSeasonEpisodes } from "../data/catalog";
+import { backdropFor, getMovieDetails, getTvDetails, getSeasonEpisodes, getMovieLogos } from "../data/catalog";
 import { getTrailerForItem } from "../utils/tmdbVideo";
 
 const COUNTRY_NAMES = {
@@ -81,10 +81,18 @@ export default function Details() {
   const { getTitle, titles, watchlist, toggleWatchlist, playback, catalogLoading } = useAppState();
   const item = getTitle(id);
 
-  const [scrollY, setScrollY] = useState(0);
+  const heroRef = useRef(null);
 
   useEffect(() => {
-    const onScroll = () => setScrollY(window.pageYOffset || document.documentElement.scrollTop);
+    const onScroll = () => {
+      const scrolled = window.pageYOffset || document.documentElement.scrollTop;
+      const opacity = Math.min(1, scrolled / 150);
+      const hero = heroRef.current;
+      if (hero) hero.style.opacity = opacity;
+    };
+    // set initial opacity
+    const initial = Math.min(1, (window.pageYOffset || document.documentElement.scrollTop) / 150);
+    if (heroRef.current) heroRef.current.style.opacity = initial;
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -95,6 +103,7 @@ export default function Details() {
   const [seasonEpisodes, setSeasonEpisodes] = useState([]);
   const [seasonLoading, setSeasonLoading] = useState(false);
   const [seasonDropdownOpen, setSeasonDropdownOpen] = useState(false);
+  const movieLogo = item?.logo || null;
   const [trailer, setTrailer] = useState(null);
   const [trailerLoading, setTrailerLoading] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -212,7 +221,7 @@ export default function Details() {
         )}
         <div
           className="hero-overlay"
-          style={{ opacity: Math.min(1, scrollY / 700) }}
+          ref={heroRef}
         />
         <div className="hero-tint" />
         <div className="hero-scrim" />
@@ -220,7 +229,12 @@ export default function Details() {
 
       <div className="details-content">
         <div className="hero-copy details-copy">
-          <h1 className="hero-title">{item.title}</h1>
+          {movieLogo && item.type === "Movie" && (
+            <div className="movie-logo">
+              <img src={movieLogo} alt={`${item.title} logo`} onError={(e) => { e.currentTarget.style.display = "none"; }} />
+            </div>
+          )}
+          {!movieLogo || item.type !== "Movie" ? <h1 className="hero-title">{item.title}</h1> : null}
                     <p className="details-genre-mobile">
             {details?.genres?.map((g) => g.name).join(", ")}
           </p>

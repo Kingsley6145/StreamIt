@@ -87,7 +87,12 @@ export default function Hero({ items }) {
       ))}
       <div className="hero-scrim" />
       <div className="hero-copy">
-        <h1 className="hero-title">{active.title}</h1>
+        {active.logo && active.type === "Movie" && (
+          <div className="movie-logo">
+            <img src={active.logo} alt={`${active.title} logo`} onError={(e) => { e.currentTarget.style.display = "none"; }} />
+          </div>
+        )}
+        {!active.logo || active.type !== "Movie" ? <h1 className="hero-title">{active.title}</h1> : null}
         <MetaLine item={active} />
         <BadgeRow item={active} />
         <p className="hero-overview">{active.overview}</p>
