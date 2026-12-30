@@ -336,7 +336,7 @@ export async function getTvDetails(tvId) {
     const seasons = (data.seasons || [])
       .map((s) => ({
         id: s.id,
-        seasonNumber: s.seasonNumber,
+        seasonNumber: s.season_number,
         episodeCount: s.episode_count,
         posterPath: s.poster_path,
       }))
@@ -364,8 +364,8 @@ export async function getSeasonEpisodes(tvId, seasonNumber) {
     return (data.episodes || [])
       .map((e) => ({
         id: `tmdb-tv-${tvId}-episode-${e.id}`,
-        season: e.season,
-        episode: e.episode,
+        season: e.season_number,
+        episode: e.episode_number,
         title: e.name,
         overview: e.overview,
         runtime: formatRuntime(e.runtime || 0),

@@ -4,7 +4,7 @@ import MediaRow from "../components/MediaRow";
 import { IconExpand, IconPlay } from "../components/Icons";
 import { useAuth } from "../context/AuthContext";
 import { useAppState } from "../context/AppState";
-import { backdropFor, getMovieDetails, getTvDetails, getAllSeasonEpisodes } from "../data/catalog";
+import { backdropFor, getMovieDetails, getTvDetails, getSeasonEpisodes } from "../data/catalog";
 import { getTrailerForItem } from "../utils/tmdbVideo";
 
 const COUNTRY_NAMES = {
@@ -90,11 +90,25 @@ export default function Details() {
   }, []);
 
   const [details, setDetails] = useState(null);
-  const [seasonEpisodes, setSeasonEpisodes] = useState(null);
+  const [seasons, setSeasons] = useState([]);
+  const [selectedSeason, setSelectedSeason] = useState(null);
+  const [seasonEpisodes, setSeasonEpisodes] = useState([]);
+  const [seasonLoading, setSeasonLoading] = useState(false);
+  const [seasonDropdownOpen, setSeasonDropdownOpen] = useState(false);
   const [trailer, setTrailer] = useState(null);
   const [trailerLoading, setTrailerLoading] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [expandedSeason, setExpandedSeason] = useState(null);
+  const seasonCount = seasons.find((s) => s.seasonNumber === selectedSeason)?.episodeCount ?? 0;
+
+  useEffect(() => {
+    if (!seasonDropdownOpen) return;
+    const onClickOutside = () => setSeasonDropdownOpen(false);
+    const t = setTimeout(() => document.addEventListener("click", onClickOutside, { once: true }), 0);
+    return () => {
+      clearTimeout(t);
+      document.removeEventListener("click", onClickOutside);
+    };
+  }, [seasonDropdownOpen]);
 
   useEffect(() => {
     document.title = item ? `${item.title} · StreamIt` : catalogLoading ? "StreamIt" : "Not found · StreamIt";
@@ -107,11 +121,27 @@ export default function Details() {
       const d = item.type === "Movie" ? await getMovieDetails(item.id) : await getTvDetails(item.id);
       setDetails(d);
       if (item.type === "Series" && d) {
-        const se = await getAllSeasonEpisodes(item.id);
-        setSeasonEpisodes(se);
+        setSeasons(d.seasons || []);
+        const first = (d.seasons || []).find((s) => s.seasonNumber > 0);
+        if (first) {
+          setSelectedSeason(first.seasonNumber);
+          setSeasonLoading(true);
+          const eps = await getSeasonEpisodes(item.id, first.seasonNumber);
+          setSeasonEpisodes(eps);
+          setSeasonLoading(false);
+        }
       }
     })();
   }, [item]);
+
+  async function loadSeason(seasonNumber) {
+    setSelectedSeason(seasonNumber);
+    setSeasonEpisodes([]);
+    setSeasonLoading(true);
+    const eps = await getSeasonEpisodes(item.id, seasonNumber);
+    setSeasonEpisodes(eps);
+    setSeasonLoading(false);
+  }
 
   useEffect(() => {
     if (!item) return undefined;
@@ -250,41 +280,58 @@ export default function Details() {
           </div>
         )}
 
-        {/* TV Season Episodes Expandable Section */}
-        {item.type === "Series" && details && seasonEpisodes && (
-          <section className="episode-block">
-            <h2>Episodes</h2>
-            {Object.entries(seasonEpisodes).map(([seasonNum, episodes]) => (
-              <div key={`season-${seasonNum}`} className="season-expander">
-                <div
-                  className="season-header"
-                  onClick={() => setExpandedSeason(seasonNum === expandedSeason ? null : seasonNum)}
-                >
-                  Season {seasonNum}: {episodes.length} episodes
+        {/* Seasons + Episodes */}
+        {item.type === "Series" && details && seasons.length > 0 && (
+          <section className="seasons-block">
+            <h2>Seasons</h2>
+            <div
+              className={`season-picker${seasonDropdownOpen ? " open" : ""}`}
+              onClick={(e) => { e.stopPropagation(); setSeasonDropdownOpen(!seasonDropdownOpen); }}
+            >
+              <button type="button" className="season-picker-trigger">
+                <span className="season-label">{selectedSeason ? `Season ${selectedSeason}` : `Season ${seasons[0]?.seasonNumber ?? 1}`}</span>
+                <span className="season-count">({seasonCount} eps)</span>
+                <span className="season-arrow">▾</span>
+              </button>
+              {seasonDropdownOpen && (
+                <div className="season-list">
+                  {seasons.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      className={`season-option${selectedSeason === s.seasonNumber ? " active" : ""}`}
+                      onClick={(e) => { e.stopPropagation(); loadSeason(s.seasonNumber); setSeasonDropdownOpen(false); }}
+                    >
+                      Season {s.seasonNumber}
+                      <span className="season-option-count">{s.episodeCount} eps</span>
+                    </button>
+                  ))}
                 </div>
-                {expandedSeason === seasonNum && (
-                  <ol className="episode-list">
-                    {episodes.map((episode) => (
-                      <li key={`${episode.season}-${episode.episode}`}>
-                        <button
-                          type="button"
-                          onClick={() => navigate(`/watch/${item.id}?s=${episode.season}&e=${episode.episode}`)}
-                        >
-                          <span className="ep-index">
-                            S{episode.season}E{episode.episode}
-                          </span>
-                          <span className="ep-copy">
-                            <strong>{episode.title}</strong>
-                            <span>{episode.airDate || ""}</span>
-                          </span>
-                          <span className="ep-runtime">{episode.runtime}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ol>
-                )}
+              )}
+            </div>
+            {seasonLoading && <p className="muted">Loading episodes…</p>}
+            {!seasonLoading && seasonEpisodes.length > 0 && (
+              <div className="episodes-row">
+                {seasonEpisodes.map((episode) => (
+                  <div
+                    key={`${episode.season}-${episode.episode}`}
+                    className="episode-item"
+                    onClick={() => navigate(`/watch/${item.id}?s=${episode.season}&e=${episode.episode}`)}
+                  >
+                    <div className="episode-card">
+                      {episode.stillPath ? (
+                        <img src={episode.stillPath} alt="" onError={(e) => { e.currentTarget.style.opacity = "0"; }} />
+                      ) : (
+                        <div className="episode-placeholder" />
+                      )}
+                    </div>
+                    <div className="episode-title">
+                      <span className="ep-index">Ep {episode.episode}{episode.title ? ` - ${episode.title}` : ""}</span>
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
+            )}
           </section>
         )}
 
