@@ -166,6 +166,7 @@ export default function Details() {
           <img
             src={backdropFor(item)}
             alt=""
+            className="hero-bg"
             onError={(event) => {
               event.currentTarget.style.opacity = "0";
             }}
@@ -173,6 +174,9 @@ export default function Details() {
         )}
         <div className="hero-tint" />
         <div className="hero-scrim" />
+      </section>
+
+      <div className="details-content">
         <div className="hero-copy details-copy">
           <h1 className="hero-title">{item.title}</h1>
           {originalTitle && originalTitle !== item.title && (
@@ -218,95 +222,95 @@ export default function Details() {
             {details?.origin_country && countryNames(details.origin_country).join(", ")}
           </p>
         </div>
-      </section>
 
-      {/* Cast Section */}
-      {details && (
-        <div className="details-cast">
-          <h3 className="details-cast-title">Cast</h3>
-          <div className="cast-scroll">
-            {(details.cast || []).map((c) => (
-              <div key={c.id} className="cast-card">
-                {c.profile_path ? (
-                  <img
-                    src={`https://image.tmdb.org/t/p/w185${c.profile_path}`}
-                    alt={c.name}
-                    onError={(e) => { e.currentTarget.style.opacity = "0.3"; }}
-                  />
-                ) : (
-                  <div className="cast-placeholder">{c.name.charAt(0).toUpperCase()}</div>
+        {/* Cast Section */}
+        {details && (
+          <div className="details-cast">
+            <h3 className="details-cast-title">Cast</h3>
+            <div className="cast-scroll">
+              {(details.cast || []).map((c) => (
+                <div key={c.id} className="cast-card">
+                  {c.profile_path ? (
+                    <img
+                      src={`https://image.tmdb.org/t/p/w185${c.profile_path}`}
+                      alt={c.name}
+                      onError={(e) => { e.currentTarget.style.opacity = "0.3"; }}
+                    />
+                  ) : (
+                    <div className="cast-placeholder">{c.name.charAt(0).toUpperCase()}</div>
+                  )}
+                  <span className="cast-name">{c.name}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TV Season Episodes Expandable Section */}
+        {item.type === "Series" && details && seasonEpisodes && (
+          <section className="episode-block">
+            <h2>Episodes</h2>
+            {Object.entries(seasonEpisodes).map(([seasonNum, episodes]) => (
+              <div key={`season-${seasonNum}`} className="season-expander">
+                <div
+                  className="season-header"
+                  onClick={() => setExpandedSeason(seasonNum === expandedSeason ? null : seasonNum)}
+                >
+                  Season {seasonNum}: {episodes.length} episodes
+                </div>
+                {expandedSeason === seasonNum && (
+                  <ol className="episode-list">
+                    {episodes.map((episode) => (
+                      <li key={`${episode.season}-${episode.episode}`}>
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/watch/${item.id}?s=${episode.season}&e=${episode.episode}`)}
+                        >
+                          <span className="ep-index">
+                            S{episode.season}E{episode.episode}
+                          </span>
+                          <span className="ep-copy">
+                            <strong>{episode.title}</strong>
+                            <span>{episode.airDate || ""}</span>
+                          </span>
+                          <span className="ep-runtime">{episode.runtime}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
                 )}
-                <span className="cast-name">{c.name}</span>
               </div>
             ))}
-          </div>
-        </div>
-      )}
-
-      {/* TV Season Episodes Expandable Section */}
-      {item.type === "Series" && details && seasonEpisodes && (
-        <section className="episode-block">
-          <h2>Episodes</h2>
-          {Object.entries(seasonEpisodes).map(([seasonNum, episodes]) => (
-            <div key={`season-${seasonNum}`} className="season-expander">
-              <div
-                className="season-header"
-                onClick={() => setExpandedSeason(seasonNum === expandedSeason ? null : seasonNum)}
-              >
-                Season {seasonNum}: {episodes.length} episodes
-              </div>
-              {expandedSeason === seasonNum && (
-                <ol className="episode-list">
-                  {episodes.map((episode) => (
-                    <li key={`${episode.season}-${episode.episode}`}>
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/watch/${item.id}?s=${episode.season}&e=${episode.episode}`)}
-                      >
-                        <span className="ep-index">
-                          S{episode.season}E{episode.episode}
-                        </span>
-                        <span className="ep-copy">
-                          <strong>{episode.title}</strong>
-                          <span>{episode.airDate || ""}</span>
-                        </span>
-                        <span className="ep-runtime">{episode.runtime}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </div>
-          ))}
-        </section>
-      )}
-
-      <section className="trailer-block">
-        <h2>Trailer</h2>
-        {trailerLoading ? (
-          <p className="muted">Loading trailer…</p>
-        ) : trailer ? (
-          <div className="trailer-frame">
-            <div className="trailer-container">
-              <iframe
-                key={trailer}
-                src={trailer}
-                title={`${item.title} trailer`}
-                allow="autoplay; encrypted-media; picture-in-picture"
-                allowFullScreen
-                onError={() => {
-                  // YouTube iframe may fail due to ad blockers or network issues
-                  setTrailer(null);
-                }}
-              />
-            </div>
-          </div>
-        ) : (
-          <p className="muted">No trailer is available for this title.</p>
+          </section>
         )}
-      </section>
 
-      <MediaRow title="More Like This" suffix={item.type} items={related.slice(0, 12)} />
+        <section className="trailer-block">
+          <h2>Trailer</h2>
+          {trailerLoading ? (
+            <p className="muted">Loading trailer…</p>
+          ) : trailer ? (
+            <div className="trailer-frame">
+              <div className="trailer-container">
+                <iframe
+                  key={trailer}
+                  src={trailer}
+                  title={`${item.title} trailer`}
+                  allow="encrypted-media; picture-in-picture"
+                  allowFullScreen
+                  onError={() => {
+                    // YouTube iframe may fail due to ad blockers or network issues
+                    setTrailer(null);
+                  }}
+                />
+              </div>
+            </div>
+          ) : (
+            <p className="muted">No trailer is available for this title.</p>
+          )}
+        </section>
+
+        <MediaRow title="More Like This" suffix={item.type} items={related.slice(0, 12)} />
+      </div>
     </div>
   );
 }

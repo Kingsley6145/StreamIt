@@ -851,9 +851,46 @@ img { max-width: 100%; }
 .library-page .row { padding-left: 0; }
 .library-page .continue-row { padding-left: 48px; }
 
-.details-hero { height: min(740px, calc(100vh - 188px)); min-height: 520px; }
-.details-copy { bottom: 72px; }
-.details-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+.details {
+  position: relative;
+  min-height: 100vh;
+}
+
+.details-hero {
+  position: fixed;
+  top: 0;
+  left: var(--rail);
+  right: 0;
+  bottom: 0;
+  min-height: 100vh;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.details-hero .hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.details-content {
+  position: relative;
+  z-index: 1;
+  padding: 48px 0 72px 48px;
+  margin-top: 42vh;
+}
+
+.details-content .hero-copy {
+  position: relative;
+  left: 0;
+  max-width: 680px;
+}
+.details .row { padding-left: 0; }
+.details-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 16px; }
 .details-actions .btn-primary,
 .details-actions .btn-secondary { flex: 1 1 0; min-width: 0; max-width: 220px; }
 .details-genre-mobile { display: none; }
@@ -881,7 +918,7 @@ img { max-width: 100%; }
 .details-info-row { margin: 4px 0; }
 .details-info-label { color: #bdbdbd; font-weight: 600; }
 
-.details-cast { margin-top: 16px; padding-left: 48px; padding-right: 48px; }
+.details-cast { margin-top: 4px; padding-left: 0; padding-right: 0; }
 .details-cast-title { margin: 0 0 10px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
 .cast-scroll {
   display: flex;
@@ -933,7 +970,7 @@ img { max-width: 100%; }
   text-overflow: ellipsis;
 }
 
-.episode-block { padding: 8px 48px 10px; }
+.episode-block { padding: 8px 0 10px; }
 .episode-block h2 { font-size: 20px; margin-bottom: 10px; }
 .episode-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .episode-list button {
@@ -948,7 +985,7 @@ img { max-width: 100%; }
   border-radius: 12px;
   padding: 12px 14px;
 }
-.trailer-block { margin: 4px 48px 4px; }
+.trailer-block { margin: 4px 0 4px; }
 .trailer-block > h2 { font-size: 20px; margin: 0 0 10px; }
 .trailer-frame {
   max-width: 312px;
@@ -983,7 +1020,7 @@ img { max-width: 100%; }
 .trailer-actions .btn-primary { display: inline-flex; align-items: center; gap: 8px; }
 
 @media (max-width: 860px) {
-  .trailer-block { margin: 16px 24px 4px; }
+  .trailer-block { margin: 16px 0 4px; }
   .trailer-block > h2 { font-size: 18px; margin: 0 0 8px; }
   .trailer-frame {
     max-width: 100%;
@@ -1270,7 +1307,17 @@ img { max-width: 100%; }
   .shell-main:not(.home) { padding-top: 20px; }
   .shell-main { margin-left: 0; padding-bottom: 72px; }
   .hero, .details-hero { min-height: 520px; height: min(740px, calc(100vh - 188px)); }
-  .hero-copy, .page-head, .result-count, .settings-card, .episode-block, .trailer-block, .library-list, .poster-grid { left: 20px; right: 20px; }
+  .details-hero {
+    left: 0;
+    bottom: 0;
+    height: 100vh;
+    min-height: 100vh;
+  }
+  .details-content {
+    margin-top: 44vh;
+    padding: 24px 0 72px 20px;
+  }
+  .hero-copy, .page-head, .result-count, .settings-card, .episode-block, .trailer-block, .library-list, .poster-grid { left: 0; right: 0; }
 
   .hero-title { font-size: 32px; }
   .hero-copy .btn-primary,
@@ -1286,12 +1333,13 @@ img { max-width: 100%; }
   .top-actions { top: 10px; right: 10px; }
   .hero-dots { left: 50%; right: auto; transform: translateX(-50%); }
   .shell-main .details { margin-top: -20px; }
-  .hero-copy { text-align: center; }
+  .home .hero-copy { text-align: center; }
   .hero-copy .hero-title { margin: 0 auto; text-align: center; }
-  .hero-copy .meta-line { justify-content: center; }
-  .hero-copy .badges { justify-content: center; }
+  .home .hero-copy .meta-line { justify-content: center; }
+  .home .hero-copy .badges { justify-content: center; }
   .details-info { text-align: left; }
-  .hero-copy .hero-overview { margin: 14px 0 0 0; text-align: left; }
+  .details-copy .hero-title { text-align: center; }
+  .home .hero-copy .hero-overview { margin: 14px 0 0 0; text-align: center; }
   .row-arrow { display: none; }
   .account-chip-name { display: none; }
   .account-chip { border-radius: 50%; width: 38px; height: 38px; padding: 5px; gap: 0; }
@@ -1311,11 +1359,12 @@ img { max-width: 100%; }
 .details-meta-desktop { display: none; }
 
   /* Center details-actions buttons on mobile like carousel on home */
-  .details-actions { justify-content: center; }
+  .details-actions { justify-content: center; margin-top: 4px; }
   .details-actions .btn-primary,
   .details-actions .btn-secondary { max-width: 180px; }
 
-  .details-cast { margin-top: 16px; padding-left: 20px; padding-right: 20px; }
+  .details-cast { margin-top: 0; padding-left: 0; padding-right: 0; }
+  .details .row { padding-left: 0; padding-right: 0; }
   .cast-scroll { padding-bottom: 8px; }
 }
 
