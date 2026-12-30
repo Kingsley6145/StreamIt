@@ -81,6 +81,14 @@ export default function Details() {
   const { getTitle, titles, watchlist, toggleWatchlist, playback, catalogLoading } = useAppState();
   const item = getTitle(id);
 
+  const [scrollY, setScrollY] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => setScrollY(window.pageYOffset || document.documentElement.scrollTop);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const [details, setDetails] = useState(null);
   const [seasonEpisodes, setSeasonEpisodes] = useState(null);
   const [trailer, setTrailer] = useState(null);
@@ -172,6 +180,10 @@ export default function Details() {
             }}
           />
         )}
+        <div
+          className="hero-overlay"
+          style={{ opacity: Math.min(1, scrollY / 700) }}
+        />
         <div className="hero-tint" />
         <div className="hero-scrim" />
       </section>
@@ -179,15 +191,7 @@ export default function Details() {
       <div className="details-content">
         <div className="hero-copy details-copy">
           <h1 className="hero-title">{item.title}</h1>
-          {originalTitle && originalTitle !== item.title && (
-            <p className="details-original-title">
-              {originalTitle}
-              {originalLanguage && (
-                <span className="details-original-lang">· {languageName(originalLanguage)}</span>
-              )}
-            </p>
-          )}
-          <p className="details-genre-mobile">
+                    <p className="details-genre-mobile">
             {details?.genres?.map((g) => g.name).join(", ")}
           </p>
           <p className="details-genre-desktop">

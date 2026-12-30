@@ -883,6 +883,12 @@ img { max-width: 100%; }
   object-position: center;
   display: block;
 }
+.details-hero .hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 11, 12, 0.82);
+  pointer-events: none;
+}
 
 .details-content {
   position: relative;
