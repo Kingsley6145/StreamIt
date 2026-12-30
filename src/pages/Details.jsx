@@ -376,7 +376,6 @@ export default function Details() {
                   onClick={() => setTrailerPopupOpen(true)}
                   aria-label="Open trailer full screen"
                 >
-                  ▶
                 </button>
               </div>
               {trailerPopupOpen && (
