@@ -129,6 +129,13 @@ img { max-width: 100%; }
   display: flex;
   align-items: center;
   gap: 10px;
+  transform: translateY(0);
+  opacity: 1;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+.top-actions.hide-top-actions {
+  transform: translateY(-120%);
+  opacity: 0;
 }
 
 .auth-bar {
@@ -1228,6 +1235,13 @@ img { max-width: 100%; }
   color: white;
   display: grid;
   place-items: center;
+  transform: translateY(0);
+  opacity: 1;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+.menu-btn.hide-top-actions {
+  transform: translateY(-120%);
+  opacity: 0;
 }
 .menu-btn svg { width: 20px; height: 20px; }
 .menu-btn:active { opacity: 0.8; }

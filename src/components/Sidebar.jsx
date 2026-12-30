@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import {
   IconHome,
@@ -20,6 +20,29 @@ const items = [
 
 export default function Sidebar() {
   const [open, setOpen] = useState(false);
+  const [showActions, setShowActions] = useState(true);
+  const lastScrollRef = useRef(0);
+
+  useEffect(() => {
+    let ticking = false;
+    function handleScroll() {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const currentScroll = window.pageYOffset || document.documentElement.scrollTop;
+          if (currentScroll > lastScrollRef.current && currentScroll > 20) {
+            setShowActions(false);
+          } else {
+            setShowActions(true);
+          }
+          lastScrollRef.current = currentScroll;
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return (
     <>
@@ -27,7 +50,7 @@ export default function Sidebar() {
       {!open && (
         <button
           type="button"
-          className="menu-btn"
+          className={`menu-btn${showActions ? "" : " hide-top-actions"}`}
           aria-label="Open menu"
           onClick={() => setOpen(true)}
         >
